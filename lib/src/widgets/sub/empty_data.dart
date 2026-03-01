@@ -7,12 +7,18 @@ class EmptyData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      child: Text(
-        _message,
-        textAlign: TextAlign.center,
-        style: context.texts.bodyLarge?.copyWith(fontWeight: FontWeight.w400),
+    return Center(
+      child: Wrap(
+        runSpacing: 6,
+        direction: Axis.vertical,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text("Empty", style: context.texts.titleMedium),
+          Text(
+            _message,
+            style: context.bl?.copyWith(fontWeight: FontWeight.w400),
+          ),
+        ],
       ),
     );
   }

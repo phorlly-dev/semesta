@@ -56,7 +56,7 @@ class HeaderSection extends StatelessWidget {
                           Icon(
                             Icons.verified,
                             size: 14,
-                            color: context.primaryColor,
+                            color: context.primary,
                           ),
                         ],
                       ],
@@ -86,7 +86,7 @@ class HeaderSection extends StatelessWidget {
                             },
                             label: 'Unfollow',
                             icon: Icons.person_remove_sharp,
-                            color: context.primaryColor,
+                            color: context.primary,
                           );
                         } else {
                           status.toggle();
@@ -100,7 +100,7 @@ class HeaderSection extends StatelessWidget {
                     child: Icon(
                       Icons.more_vert_outlined,
                       size: 20,
-                      color: context.secondaryColor,
+                      color: context.secondary,
                     ),
                     onTap: () {
                       if (authed) {

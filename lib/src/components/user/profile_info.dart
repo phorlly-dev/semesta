@@ -56,7 +56,7 @@ class ProfileInfo extends StatelessWidget {
                         },
                         label: 'Unfollow',
                         icon: Icons.person_remove_sharp,
-                        color: context.primaryColor,
+                        color: context.primary,
                       );
                     } else {
                       _status.toggle();
@@ -105,7 +105,7 @@ class _AuthorInfo extends StatelessWidget {
 
   List<Widget> _countItems(BuildContext context) => [
     AnimatedCount(
-      _user.following,
+      _user.follows.i,
       kind: FeedKind.following,
       onTap: () async {
         await context.openFollow(
@@ -118,8 +118,8 @@ class _AuthorInfo extends StatelessWidget {
     ),
 
     AnimatedCount(
-      _user.followers,
-      kind: FeedKind.followers,
+      _user.follows.u,
+      kind: FeedKind.follower,
       onTap: () async {
         await context.openFollow(
           routes.friendship,

@@ -55,7 +55,7 @@ class OptionModal {
                   actrl.toggleFollow(status);
                 },
                 icon: Icons.person_remove_sharp,
-                color: _context.primaryColor,
+                color: _context.primary,
                 label: 'Unfollow',
               );
             } else {
@@ -74,14 +74,14 @@ class OptionModal {
         OptionButton(
           'Block',
           icon: Icons.person_off,
-          color: _context.errorColor,
+          color: _context.error,
           onTap: () {},
         ),
 
         OptionButton(
           'Report',
           icon: Icons.report_problem_outlined,
-          color: _context.errorColor,
+          color: _context.error,
           onTap: () {},
         ),
       ],
@@ -113,7 +113,7 @@ class OptionModal {
                   status: Text(
                     post.formatMMSS(remaining),
                     style: _context.texts.bodyMedium?.copyWith(
-                      color: _context.outlineColor,
+                      color: _context.outline,
                     ),
                   ),
                   onTap: () async {
@@ -146,7 +146,7 @@ class OptionModal {
           OptionButton(
             'Change who can reply',
             icon: 'comment.png',
-            color: _context.primaryColor,
+            color: _context.primary,
             onTap: () {
               _context.openVisible(post.visible, (opt) async {
                 await pctrl.saveChange(
@@ -160,7 +160,7 @@ class OptionModal {
           OptionButton(
             'Delete post',
             icon: Icons.delete_outline,
-            color: _context.errorColor,
+            color: _context.error,
             onTap: () {
               _context.dialog(
                 title: 'Delete Post?',
@@ -173,7 +173,7 @@ class OptionModal {
                   _context.pop();
                   await pctrl.remove(post);
                 },
-                color: _context.errorColor,
+                color: _context.error,
               );
             },
           ),

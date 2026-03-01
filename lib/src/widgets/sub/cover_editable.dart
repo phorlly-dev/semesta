@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/custom_image.dart';
 
 class CoverEditable extends StatelessWidget {
@@ -12,20 +13,18 @@ class CoverEditable extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       customBorder: const CircleBorder(),
-      child: Stack(
+      child: StackedOverlap(
         fit: StackFit.expand,
-        children: [
-          // Banner image
-          ClipRRect(
-            child: CustomImage(
-              _source,
-              defaultAsset: 'bg-cover.jpg',
-              asIcon: false,
-              width: double.infinity,
-              height: 160,
-            ),
+        firstChild: ClipRRect(
+          child: CustomImage(
+            _source,
+            defaultAsset: 'bg-cover.jpg',
+            asIcon: false,
+            width: double.infinity,
+            height: 160,
           ),
-
+        ),
+        children: [
           // Dim overlay
           Container(color: Colors.black.withValues(alpha: 0.25)),
 

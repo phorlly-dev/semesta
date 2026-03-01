@@ -31,7 +31,7 @@ class GroupedOptions<T extends Object> extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label ?? toCapitalize(_name),
         prefixIcon: icon != null
-            ? Icon(icon, color: context.hintColor, size: 20)
+            ? Icon(icon, color: context.hint, size: 20)
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

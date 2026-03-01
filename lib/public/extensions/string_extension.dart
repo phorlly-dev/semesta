@@ -8,15 +8,6 @@ import 'package:semesta/public/utils/type_def.dart';
 
 extension StringX on String {
   Jiffy get toDate => Jiffy.parse(this);
-  bool get nil {
-    if (isEmpty) {
-      return true;
-    } else if (this == '') {
-      return true;
-    } else {
-      return false;
-    }
-  }
 
   /// Saving a file from a URL to local storage, with an optional callback for tracking download progress,
   /// used for downloading media files (like images or videos) from the internet and saving them to the device's local storage for offline access or further processing.
@@ -141,4 +132,9 @@ extension StringX on String {
   String normalize({String startAt = '@', String pattern = r'@(\w*)$'}) {
     return startsWith(startAt) ? replace(pattern) : '';
   }
+}
+
+extension Str on String? {
+  bool get nil => this == null;
+  bool get notNil => !nil;
 }

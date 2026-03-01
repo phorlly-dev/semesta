@@ -16,7 +16,7 @@ class AvatarPreviewPage extends StatelessWidget {
         final media = data?.media;
 
         return DataBinder(
-          isEmpty: media == null,
+          nil: media == null,
           loading: data == null,
           message: 'No avatar available',
           child: ImagedPreview([media?.url ?? ''], media: [media?.path ?? '']),

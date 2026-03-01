@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/utils/delegate.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/sub/avatar_editable.dart';
 import 'package:semesta/src/widgets/sub/cover_editable.dart';
 
@@ -25,17 +26,14 @@ class ProfileEditableHeader extends StatelessWidget {
         rebuild: true,
         min: kToolbarHeight + 40,
         max: expanded,
-        builder: (min, max, shrink) => Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(child: CoverEditable(_cover, onTap: onCover)),
-
-            Positioned(
-              left: 16,
-              bottom: -36,
-              child: AvatarEditable(_avatar, onTap: onAvatar, radius: 36),
-            ),
-          ],
+        builder: (min, max, shrink) => StackedOverlap(
+          clip: Clip.none,
+          firstChild: CoverEditable(_cover, onTap: onCover),
+          nextChild: Positioned(
+            left: 16,
+            bottom: -36,
+            child: AvatarEditable(_avatar, onTap: onAvatar, radius: 36),
+          ),
         ),
       ),
     );

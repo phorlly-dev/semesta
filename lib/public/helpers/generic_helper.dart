@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:faker/faker.dart';
 import 'package:get/get.dart';
 import 'package:semesta/app/controllers/auth_controller.dart';
@@ -17,7 +18,6 @@ const favorites = 'likes';
 const bookmarks = 'saves';
 const reposts = 'reposts';
 const comments = 'replies';
-const shares = 'shares';
 const followers = 'followers';
 const following = 'following';
 const messages = 'messages';
@@ -51,6 +51,8 @@ final mention = RegExp(r'@([a-zA-Z0-9_]+)');
 ///Helpers
 Routes get routes => Routes();
 DateTime get now => DateTime.now();
+Timestamp get time => Timestamp.now();
+FieldValue get serverTime => FieldValue.serverTimestamp();
 PostRepository get prepo => Get.put(PostRepository());
 UserRepository get urepo => Get.put(UserRepository());
 UserController get uctrl => Get.find<UserController>();

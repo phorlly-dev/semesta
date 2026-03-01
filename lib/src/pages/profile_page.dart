@@ -11,6 +11,7 @@ import 'package:semesta/public/helpers/utils_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/global/animated_card.dart';
 import 'package:semesta/src/components/layout/_page.dart';
+import 'package:semesta/src/components/layout/nav_bar.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/partials/user_profile.dart';
 import 'package:semesta/src/partials/user_comments_tab.dart';
@@ -28,7 +29,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   int _idx = 0;
-  late String _uid;
+  String _uid = '';
 
   @override
   void initState() {
@@ -62,17 +63,24 @@ class _ProfilePageState extends State<ProfilePage> {
       return Overlapping(
         loading: loading,
         message: 'Processing',
-        child: PageLayout(
-          content: FutureBuilder(
-            future: _initUser(),
-            builder: (_, snapshot) {
-              if (!snapshot.hasData) return const AnimatedCard();
+        child: FutureBuilder(
+          future: _initUser(),
+          builder: (_, snapshot) {
+            if (!snapshot.hasData) {
+              return PageLayout(
+                header: AppNavBar(
+                  middle: Text("Not found for ${widget._uid}!"),
+                ),
+                content: const AnimatedCard(),
+              );
+            }
 
-              final data = snapshot.data!;
-              final id = data.id;
-              final authed = pctrl.currentedUser(id);
+            final data = snapshot.data!;
+            final id = data.id;
+            final authed = pctrl.currentedUser(id);
 
-              return UserProfile(
+            return PageLayout(
+              content: UserProfile(
                 id,
                 initIndex: _idx,
                 authed: authed,
@@ -107,9 +115,9 @@ class _ProfilePageState extends State<ProfilePage> {
                       }
                   }
                 },
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       );
     });

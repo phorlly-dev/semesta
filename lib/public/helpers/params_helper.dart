@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
+import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 class VisibleToPost {
@@ -62,42 +62,23 @@ class CountState {
   final FeedKind kind;
   const CountState._(this.key, this.value, this.kind);
 
-  factory CountState.render(
-    int value, [
-    FeedKind kind = FeedKind.posts,
-  ]) => switch (kind) {
-    FeedKind.likes => CountState._(value == 1 ? 'Like' : 'Likes', value, kind),
-    FeedKind.views => CountState._(value == 1 ? 'View' : 'Views', value, kind),
-    FeedKind.following => CountState._('Following', value, kind),
-    FeedKind.followers => CountState._(
-      value == 1 ? 'Follower' : 'Followers',
-      value,
-      kind,
-    ),
-    FeedKind.quotes => CountState._(
-      value == 1 ? 'Quote' : 'Quotes',
-      value,
-      kind,
-    ),
-    FeedKind.reposts => CountState._(
-      value == 1 ? 'Repost' : 'Reposts',
-      value,
-      kind,
-    ),
-    FeedKind.saves => CountState._(value == 1 ? 'Save' : 'Saves', value, kind),
-    FeedKind.shares => CountState._(
-      value == 1 ? 'Share' : 'Shares',
-      value,
-      kind,
-    ),
-    FeedKind.media => CountState._('Media', value, FeedKind.media),
-    FeedKind.posts => CountState._(value == 1 ? 'Post' : 'Posts', value, kind),
-    FeedKind.replies => CountState._(
-      value == 1 ? 'Reply' : 'Replies',
-      value,
-      kind,
-    ),
-  };
+  factory CountState.render(int value, [FeedKind kind = FeedKind.post]) {
+    final label = switch (kind) {
+      FeedKind.like => favorites,
+      FeedKind.post => posts,
+      FeedKind.repost => reposts,
+      FeedKind.quote => 'quotes',
+      FeedKind.reply => comments,
+      FeedKind.save => bookmarks,
+      FeedKind.media => 'media',
+      FeedKind.view => 'views',
+      FeedKind.share => 'shares',
+      FeedKind.following => following,
+      FeedKind.follower => followers,
+    };
+
+    return CountState._(value == 1 ? kind.name : label, value, kind);
+  }
 }
 
 class RouteNode {
@@ -145,20 +126,20 @@ class FollowState {
       Follow.follow => FollowState._(
         Follow.follow,
         'Follow',
-        context.primaryColor,
+        context.primary,
         context.colors.onPrimary,
       ),
       Follow.followBack => FollowState._(
         Follow.follow,
         'Follow back',
-        context.secondaryColor,
-        context.defaultColor,
+        context.secondary,
+        context.scaffold,
       ),
       Follow.following => FollowState._(
         Follow.follow,
         'Following',
         Colors.transparent,
-        context.primaryColor,
+        context.primary,
       ),
     };
   }

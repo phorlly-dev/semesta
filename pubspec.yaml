@@ -59,7 +59,10 @@ dependencies:
     url_launcher:
     sn_progress_dialog:
     image_gallery_saver_plus:
-    cloud_functions: ^6.0.6
+    cloud_functions:
+    algolia_helper_flutter:
+    infinite_scroll_pagination:
+    cloud_firestore_platform_interface: ^7.0.6
 
 dev_dependencies:
     flutter_launcher_icons:

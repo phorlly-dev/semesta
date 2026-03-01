@@ -59,10 +59,10 @@ class Inputable extends StatelessWidget {
       maxLength: maxLength,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: context.hintColor),
+        hintStyle: TextStyle(color: context.hint),
         labelText: label ?? toCapitalize(_name),
         prefixIcon: icon != null
-            ? Icon(icon, color: context.hintColor, size: 20)
+            ? Icon(icon, color: context.hint, size: 20)
             : null,
         suffixIcon: suffix,
         counterText: counterText,

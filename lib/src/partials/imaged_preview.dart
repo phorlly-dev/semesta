@@ -9,6 +9,7 @@ import 'package:semesta/public/functions/media_saving.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/layout/_page.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/components/post/actions_bar.dart';
 import 'package:semesta/src/widgets/sub/direction_x.dart';
 import 'package:sn_progress_dialog/progress_dialog.dart';
@@ -87,11 +88,9 @@ class _ImagedPreviewState extends State<ImagedPreview> {
           onVerticalDragEnd: _onVerticalDragEnd,
           onTap: () => setState(() => _toggle = !_toggle),
           onLongPress: _safeShow,
-          child: Stack(
+          child: StackedOverlap(
+            nextChild: _background,
             children: [
-              // Fullscreen media (background)
-              _background,
-
               // Index indicator (optional)
               if (_media.length > 1)
                 Positioned(

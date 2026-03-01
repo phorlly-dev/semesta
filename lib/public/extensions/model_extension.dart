@@ -1,12 +1,18 @@
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/hashtag.dart';
 import 'package:semesta/app/models/media.dart';
+import 'package:semesta/app/models/model.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
+
+extension IModelX on IModel? {
+  bool get nil => this == null;
+  bool get notNil => !nil;
+}
 
 extension FeedX on Feed {
   bool get posted => type == Create.post;
@@ -65,19 +71,19 @@ extension FeedX on Feed {
 
   /// A helper method to generate a unique identifier for a feed item based on its type and ID,
   /// used for consistent referencing of feed items in the database and UI.
-  String toId({String puid = '', FeedKind kind = FeedKind.posts}) {
+  String toId({String puid = '', FeedKind kind = FeedKind.post}) {
     return switch (kind) {
-      FeedKind.quotes => 'q:$id',
-      FeedKind.posts => 'p:$id',
-      FeedKind.views => 'v:$id',
-      FeedKind.followers => 'fr:$puid',
+      FeedKind.quote => 'q:$id',
+      FeedKind.post => 'p:$id',
+      FeedKind.view => 'v:$id',
+      FeedKind.follower => 'fr:$puid',
       FeedKind.following => 'fi:$puid',
-      FeedKind.saves => 'b:$puid:$id',
+      FeedKind.save => 'b:$puid:$id',
       FeedKind.media => 'm:$puid:$id',
-      FeedKind.likes => 'l:$puid:$id',
-      FeedKind.shares => 's:$puid:$id',
-      FeedKind.replies => 'c:$puid:$id',
-      FeedKind.reposts => 'r:$puid:$id',
+      FeedKind.like => 'l:$puid:$id',
+      FeedKind.share => 's:$puid:$id',
+      FeedKind.reply => 'c:$puid:$id',
+      FeedKind.repost => 'r:$puid:$id',
     };
   }
 }
@@ -112,11 +118,11 @@ extension StatusViewX on StatusView {
   /// A helper method to determine the appropriate follow state based on the current relationship with the user,
   /// used to render the correct follow/unfollow button state in the UI.
   String get followBanner {
-    if (iFollow && !theyFollow) {
+    if (iFollow && !uFollow) {
       return 'Following';
-    } else if (!iFollow && theyFollow) {
+    } else if (!iFollow && uFollow) {
       return 'Follows you';
-    } else if (iFollow && theyFollow) {
+    } else if (iFollow && uFollow) {
       return 'You follow each other';
     } else {
       return '';
@@ -128,7 +134,7 @@ extension StatusViewX on StatusView {
   Follow get chekedFollow {
     if (iFollow) {
       return Follow.following;
-    } else if (!iFollow && theyFollow) {
+    } else if (!iFollow && uFollow) {
       return Follow.followBack;
     } else {
       return Follow.follow;

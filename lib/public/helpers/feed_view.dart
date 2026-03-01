@@ -1,22 +1,21 @@
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/reaction.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
-import 'package:semesta/public/extensions/route_extension.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 
 enum FeedKind {
-  likes,
-  posts,
-  reposts,
-  quotes,
-  replies,
-  saves,
+  like,
+  post,
+  repost,
+  quote,
+  reply,
+  save,
   media,
-  views,
-  shares,
+  view,
+  share,
   following,
-  followers,
+  follower,
 }
 
 class FeedView implements HasAttributes {
@@ -33,7 +32,7 @@ class FeedView implements HasAttributes {
     this.uid = '',
     this.rid = '',
     this.action,
-    this.kind = FeedKind.posts,
+    this.kind = FeedKind.post,
   }) : assert(feed.id.isNotEmpty, 'Feed View created with empty ${feed.id}');
 
   @override
@@ -65,16 +64,13 @@ class FeedView implements HasAttributes {
     Feed payload, {
     String? uid,
     Reaction? action,
-    FeedKind kind = FeedKind.posts,
+    FeedKind kind = FeedKind.post,
   }) => FeedView(
     payload,
     action: action,
-    rid: payload.toId(
-      puid: uid ?? payload.uid,
-      kind: action?.type.kind ?? kind,
-    ),
+    rid: payload.toId(puid: uid ?? payload.uid, kind: action?.type ?? kind),
     uid: uid ?? action?.tid ?? payload.uid,
-    kind: action?.type.kind ?? kind,
+    kind: action?.type ?? kind,
     created: action?.createdAt ?? payload.createdAt,
   );
 }

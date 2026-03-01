@@ -67,7 +67,7 @@ class _SignInState extends State<SignIn> {
           enableShadow: true,
           icon: Icons.login_rounded,
           label: widget.loading ? 'Signing In...' : 'Sign In',
-          color: context.primaryColor,
+          color: context.primary,
           onPressed: () async {
             final state = widget._key.currentState;
             if (state == null || !state.saveAndValidate()) return;
@@ -85,7 +85,7 @@ class _SignInState extends State<SignIn> {
   @override
   void dispose() {
     _visible = false;
-    _input.dispose();
+    _input.clear();
     super.dispose();
   }
 }

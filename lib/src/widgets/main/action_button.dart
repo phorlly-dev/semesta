@@ -67,13 +67,13 @@ class _ActionButtonState extends State<ActionButton>
         ? Icon(
             widget.icon,
             size: widget.sizeIcon,
-            color: widget.iconColor ?? context.hintColor,
+            color: widget.iconColor ?? context.hint,
           )
         : Image.asset(
             '${widget.icon}'.toAsset(true),
             width: widget.sizeIcon,
             height: widget.sizeIcon,
-            color: widget.iconColor ?? context.hintColor,
+            color: widget.iconColor ?? context.hint,
           );
 
     return Animated(
@@ -103,7 +103,7 @@ class _ActionButtonState extends State<ActionButton>
                   ? (widget.label > 0 ? toCount(widget.label ?? 0) : '')
                   : widget.label,
               style: TextStyle(
-                color: widget.textColor ?? context.hintColor,
+                color: widget.textColor ?? context.hint,
                 fontSize: widget.textSize,
                 fontWeight: FontWeight.w500,
               ),

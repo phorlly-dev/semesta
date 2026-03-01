@@ -35,7 +35,7 @@ class FollowTile extends StatelessWidget {
                 // -------------------------------
                 // Another author follow you
                 // -------------------------------
-                if (state.theyFollow) FollowBanner(),
+                if (state.uFollow) FollowBanner(),
 
                 DirectionX(
                   spacing: 12,
@@ -83,7 +83,7 @@ class FollowTile extends StatelessWidget {
                               },
                               label: 'Unfollow',
                               icon: Icons.person_remove_sharp,
-                              color: context.primaryColor,
+                              color: context.primary,
                             );
                           } else {
                             state.toggle();
@@ -94,7 +94,7 @@ class FollowTile extends StatelessWidget {
                   ],
                 ),
 
-                const BreakSection(),
+                const BreakSection(bold: .4),
               ],
             ),
             onTap: () async {

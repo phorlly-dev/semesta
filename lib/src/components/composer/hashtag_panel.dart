@@ -18,9 +18,7 @@ class HashtagPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.texts.titleMedium?.copyWith(
-      overflow: TextOverflow.ellipsis,
-    );
+    final style = context.tm?.copyWith(overflow: TextOverflow.ellipsis);
 
     return ValueListenableBuilder(
       valueListenable: hashtags,
@@ -43,9 +41,7 @@ class HashtagPanel extends StatelessWidget {
               subtitle: item.trending
                   ? Text(
                       'Trending',
-                      style: context.texts.bodyMedium?.copyWith(
-                        color: context.hintColor,
-                      ),
+                      style: context.bl?.copyWith(color: context.hint),
                     )
                   : null,
               onTap: () => onSelected?.call(hashtag),

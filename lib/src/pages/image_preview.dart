@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/public/extensions/array_extension.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/partials/imaged_preview.dart';
@@ -15,24 +16,17 @@ class ImagePreviewPage extends StatelessWidget {
       future: pctrl.loadFeed(_pid),
       builder: (_, snapshot) {
         final data = snapshot.data;
-        final mediaList = data?.media;
+        final media = data?.media;
 
         return DataBinder(
-          loading: data == null,
-          isEmpty: mediaList?.isEmpty ?? false,
+          nil: media.nil,
+          loading: data.nil,
           message: 'No media available',
           child: ImagedPreview(
-            mediaList?.map<String>((e) {
-                  return e.img ? e.url : e.others[0];
-                }).toList() ??
-                const [],
             id: _pid,
+            media.changable(),
             initIndex: index,
-            media:
-                mediaList?.map<String>((e) {
-                  return e.img ? e.path : e.others[0];
-                }).toList() ??
-                const [],
+            media: media.changable(false),
           ),
         );
       },

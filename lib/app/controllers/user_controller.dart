@@ -63,6 +63,8 @@ class UserController extends IController<AuthedView> {
     QueryMode mode = QueryMode.normal,
   ]) async {
     final actions = await urepo.getFollows(uid);
+    if (actions.isEmpty) return const [];
+
     final keys = actions.toKeys((value) => value.tid);
     final users = await urepo.getInOrder(keys, mode: mode);
     return users.fromFollow(actions, (value) => value.tid);
@@ -73,6 +75,8 @@ class UserController extends IController<AuthedView> {
     QueryMode mode = QueryMode.normal,
   ]) async {
     final actions = await urepo.getFollows(uid, i: false);
+    if (actions.isEmpty) return const [];
+
     final keys = actions.toKeys((value) => value.id);
     final users = await urepo.getInOrder(keys, mode: mode);
     return users.fromFollow(actions, (value) => value.id);

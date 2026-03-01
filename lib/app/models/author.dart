@@ -1,4 +1,5 @@
 import 'package:semesta/app/models/media.dart';
+import 'package:semesta/app/models/stats.dart';
 import 'package:semesta/public/extensions/json_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
@@ -16,9 +17,7 @@ class Author extends IModel<Author> {
   final String location;
   final Media media;
 
-  final int followers;
-  final int following;
-
+  final Follow follows;
   final DateTime birthdate;
   final bool edited, removed, verified;
 
@@ -30,11 +29,10 @@ class Author extends IModel<Author> {
     this.bio = '',
     this.website = '',
     this.location = '',
-    this.followers = 0,
-    this.following = 0,
     this.edited = false,
     this.removed = false,
     this.verified = false,
+    this.follows = const Follow(),
     this.gender = Gender.other,
     this.media = const Media(),
     super.createdAt,
@@ -54,8 +52,7 @@ class Author extends IModel<Author> {
     media,
     birthdate,
     verified,
-    followers,
-    following,
+    follows,
     media,
     edited,
     removed,
@@ -65,8 +62,7 @@ class Author extends IModel<Author> {
     id: json.id,
     name: json.name,
     birthdate: json.asDate('birthdate'),
-    followers: json.asInt('followers'),
-    following: json.asInt('following'),
+    follows: json.asJsons('follows', Follow.fromState),
     email: json.asText('email'),
     bio: json.asText('bio'),
     verified: json.asBool('verified'),
@@ -91,12 +87,11 @@ class Author extends IModel<Author> {
     'location': location.trim(),
     'media': media.toPayload(),
     'website': website,
-    'followers': followers,
+    'follows': follows.toPayload(),
     'verified': verified,
     'removed': removed,
     'edited': edited,
     'gender': gender.name,
-    'following': following,
     'birthdate': toEpoch(birthdate),
   };
 
@@ -109,8 +104,7 @@ class Author extends IModel<Author> {
     String? email,
     Media? media,
     String? bio,
-    int? followers,
-    int? following,
+    Follow? follows,
     bool? verified,
     bool? edited,
     bool? removed,
@@ -126,8 +120,7 @@ class Author extends IModel<Author> {
     email: email ?? this.email,
     media: media ?? this.media,
     bio: bio ?? this.bio,
-    followers: followers ?? this.followers,
-    following: following ?? this.following,
+    follows: follows ?? this.follows,
     verified: verified ?? this.verified,
     edited: edited ?? this.edited,
     removed: removed ?? this.removed,

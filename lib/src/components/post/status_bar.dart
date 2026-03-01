@@ -10,6 +10,7 @@ import 'package:semesta/public/utils/connector.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/global/text_expandable.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 import 'package:semesta/src/widgets/sub/animated_avatar.dart';
 import 'package:semesta/src/widgets/sub/direction_x.dart';
@@ -40,50 +41,46 @@ class StatusBar extends StatelessWidget {
     final authed = _status.authed;
     final center = (start * .5) + 1;
 
-    return Stack(
-      children: [
-        // 1. The Connector Line (Background Layer)
-        if (primary)
-          Positioned.fill(
-            child: CustomPaint(
-              painter: Connector(
-                Offset(center, start),
-                Offset(center, end.h),
-                context.dividerColor,
+    return StackedOverlap(
+      firstChild: primary
+          ? Positioned.fill(
+              child: CustomPaint(
+                painter: Connector(
+                  Offset(center, start),
+                  Offset(center, end.h),
+                  context.divider,
+                ),
+              ),
+            )
+          : const SizedBox.shrink(),
+      nextChild: DirectionX(
+        padding: const EdgeInsets.only(left: 12, right: 8),
+        children: [
+          AnimatedAvatar(
+            MediaSource.network(author.media.url),
+            padding: const EdgeInsets.only(top: 6),
+            onTap: () async {
+              if (profiled && !author.id.canNavigate(uid)) {
+                return;
+              }
+
+              await context.openProfile(author.id, authed);
+            },
+          ),
+          const SizedBox(width: 8),
+
+          Expanded(
+            child: DirectionY(
+              children: _buildItems(
+                context,
+                author,
+                _actions.feed,
+                _status.authed,
               ),
             ),
           ),
-
-        // 2. The Main Content Row
-        DirectionX(
-          padding: const EdgeInsets.only(left: 12, right: 8),
-          children: [
-            AnimatedAvatar(
-              MediaSource.network(author.media.url),
-              padding: const EdgeInsets.only(top: 6),
-              onTap: () async {
-                if (profiled && !author.id.canNavigate(uid)) {
-                  return;
-                }
-
-                await context.openProfile(author.id, authed);
-              },
-            ),
-            const SizedBox(width: 8),
-
-            Expanded(
-              child: DirectionY(
-                children: _buildItems(
-                  context,
-                  author,
-                  _actions.feed,
-                  _status.authed,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -105,7 +102,7 @@ class StatusBar extends StatelessWidget {
             // Username(author.uname),
             if (author.verified) ...[
               const SizedBox(width: 4),
-              Icon(Icons.verified, size: 14, color: context.primaryColor),
+              Icon(Icons.verified, size: 14, color: context.primary),
             ],
 
             const SizedBox(width: 6),
@@ -120,7 +117,7 @@ class StatusBar extends StatelessWidget {
               child: Icon(
                 Icons.more_vert_outlined,
                 size: 20,
-                color: context.secondaryColor,
+                color: context.secondary,
               ),
               onTap: () {
                 if (authed) {

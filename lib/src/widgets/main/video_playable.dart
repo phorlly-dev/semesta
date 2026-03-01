@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/sub/animated_loader.dart';
 import 'package:video_player/video_player.dart';
 import 'package:smooth_video_progress/smooth_video_progress.dart';
@@ -54,25 +55,22 @@ class _VideoPlayableState extends State<VideoPlayable> {
     return VisibilityDetector(
       key: ValueKey(widget._source.path),
       onVisibilityChanged: (info) => _handleVisibility(info.visibleFraction),
-      child: Stack(
+      child: StackedOverlap(
         fit: StackFit.expand,
         alignment: Alignment.center,
-        children: [
-          // --- Video player ---
-          if (player.isInitialized)
-            AspectRatio(
-              aspectRatio: player.aspectRatio,
-              child: VideoPlayer(_controller),
-            )
-          else
-            const Center(
-              child: SizedBox(
-                height: 24,
-                width: 24,
-                child: AnimatedLoader(bold: 1.8),
+        nextChild: player.isInitialized
+            ? AspectRatio(
+                aspectRatio: player.aspectRatio,
+                child: VideoPlayer(_controller),
+              )
+            : const Center(
+                child: SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: AnimatedLoader(bold: 1.8),
+                ),
               ),
-            ),
-
+        children: [
           // --- Progress Bar (only if preview mode) ---
           if (widget.showProgress && player.isInitialized)
             Positioned(

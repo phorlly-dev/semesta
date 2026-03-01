@@ -19,33 +19,13 @@ mixin PostMixin on IRepository<Feed> {
     ActionTarget target,
     String uid, [
     ActionType type = ActionType.like,
-  ]) => switch (type) {
-    ActionType.like => has$(target.toPath(uid)),
-    ActionType.save => has$(target.toPath(uid, ccol: bookmarks)),
-    ActionType.repost => has$(target.toPath(uid, ccol: reposts)),
-  };
+  ]) => has$(target.toPath(uid, ccol: colFor(type)));
 
   Waits<Reaction> getActions(
     dynamic value, {
     int limit = 30,
     ActionType type = ActionType.like,
-  }) => switch (type) {
-    ActionType.like => getReactions(
-      {targetId: value},
-      limit: limit,
-      col: favorites,
-    ),
-    ActionType.save => getReactions(
-      {targetId: value},
-      limit: limit,
-      col: bookmarks,
-    ),
-    ActionType.repost => getReactions(
-      {targetId: value},
-      col: reposts,
-      limit: limit,
-    ),
-  };
+  }) => getReactions({targetId: value}, limit: limit, col: colFor(type));
 
   Waits<Feed> getComments(
     dynamic value, {
@@ -66,11 +46,11 @@ mixin PostMixin on IRepository<Feed> {
     QueryMode mode = QueryMode.normal,
   }) => prepo.query({key: value, ...types}, mode: mode, limit: limit);
 
-  Waits<Feed> getForYou({int limit = 20, QueryMode mode = QueryMode.normal}) {
+  Waits<Feed> getAll({int limit = 20, QueryMode mode = QueryMode.normal}) {
     return prepo.query({...types, visibility: public}, mode: mode);
   }
 
-  Waits<Reaction> getForYouActions({
+  Waits<Reaction> getAllActions({
     int limit = 30,
     bool descending = true,
     String orderKey = made,
@@ -81,13 +61,12 @@ mixin PostMixin on IRepository<Feed> {
       .get()
       .then((res) => getMore(res, Reaction.fromState));
 
-  Waits<Hashtag> fetchHashtags(
+  Waits<Hashtag> getHashtags(
     String value, {
     int limit = 10,
     String key = 'last_used_at',
   }) async {
     final text = value.toLowerCase();
-    final docId = FieldPath.documentId;
     Query<AsMap> res = collection(hashtags).limit(limit);
     res = value.isEmpty
         ? res.orderBy(key, descending: true)
@@ -96,13 +75,13 @@ mixin PostMixin on IRepository<Feed> {
     return getMore(await res.get(), Hashtag.fromState);
   }
 
-  Wait<RepostView?> fetchRepost(ActionTarget target, String uid) async {
+  Wait<RepostView?> getRepost(ActionTarget target, String uid) async {
     final res = await document(target.toPath(uid, ccol: reposts)).get();
-    final data = await urepo.show(res.data()?['did']);
+    final data = await urepo.show(res.data()?[targetId]);
     return data != null ? RepostView(data.id, data.name, data.id == uid) : null;
   }
 
-  Wait<ReferenceView?> fetchReference(Feed post, [bool primary = true]) async {
+  Wait<ReferenceView?> getReference(Feed post, [bool primary = true]) async {
     final parent = await view(
       post.id,
       other: primary ? '' : post.pid,

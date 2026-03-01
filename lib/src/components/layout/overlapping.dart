@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/sub/block_overlay.dart';
 
 class Overlapping extends StatelessWidget {
@@ -13,7 +14,8 @@ class Overlapping extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(children: [child, if (loading) BlockOverlay(message)]);
-  }
+  Widget build(BuildContext _) => StackedOverlap(
+    firstChild: child,
+    nextChild: loading ? BlockOverlay(message) : null,
+  );
 }

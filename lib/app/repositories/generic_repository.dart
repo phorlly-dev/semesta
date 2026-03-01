@@ -35,33 +35,7 @@ class GenericRepository extends IStorageService {
     StoredIn type = StoredIn.image,
   ]) async {
     if (file == null) return null;
-    return switch (type) {
-      StoredIn.avatar => uploadFile(
-        file,
-        path.setPath(StoredIn.avatar),
-        file.setName(StoredIn.avatar),
-      ),
-      StoredIn.image => uploadFile(
-        file,
-        path.setPath(StoredIn.image),
-        file.setName(StoredIn.image),
-      ),
-      StoredIn.video => uploadFile(
-        file,
-        path.setPath(StoredIn.video),
-        file.setName(StoredIn.video),
-      ),
-      StoredIn.cover => uploadFile(
-        file,
-        path.setPath(StoredIn.cover),
-        file.setName(StoredIn.cover),
-      ),
-      StoredIn.thumbnail => uploadFile(
-        file,
-        path.setPath(StoredIn.thumbnail),
-        file.setName(StoredIn.thumbnail),
-      ),
-    };
+    return uploadFile(file, path.setPath(type), file.setName(type));
   }
 
   Wait<Media?> uploadVideoWithThumbnail(String path, File videoFile) async {

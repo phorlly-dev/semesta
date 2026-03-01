@@ -12,13 +12,13 @@ class DisplayName extends StatelessWidget {
   final String _data;
   final Color? color;
   final int maxChars;
-  const DisplayName(this._data, {super.key, this.color, this.maxChars = 24});
+  const DisplayName(this._data, {super.key, this.color, this.maxChars = 32});
 
   @override
   Widget build(BuildContext context) {
     return Text(
       _data.limit(maxChars),
-      style: context.texts.titleMedium?.copyWith(
+      style: context.tm?.copyWith(
         overflow: TextOverflow.ellipsis,
         color: color ?? context.colors.onSurface,
       ),
@@ -35,7 +35,7 @@ class Username extends StatelessWidget {
     this._data, {
     super.key,
     this.color,
-    this.maxChars = 24,
+    this.maxChars = 32,
     this.onTap,
   });
 
@@ -45,9 +45,9 @@ class Username extends StatelessWidget {
       onTap: onTap,
       child: Text(
         '@${_data.limit(maxChars)}',
-        style: context.texts.bodyLarge?.copyWith(
+        style: context.bm?.copyWith(
           overflow: TextOverflow.ellipsis,
-          color: color ?? context.secondaryColor,
+          color: color ?? context.secondary,
         ),
       ),
     );
@@ -73,19 +73,15 @@ class Status extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 4,
       children: [
-        if (!hasIcon)
-          Icon(Icons.circle, size: 3.2, color: context.secondaryColor),
+        if (!hasIcon) Icon(Icons.circle, size: 3.2, color: context.secondary),
         Text(
           created.toAgo,
-          style: TextStyle(
-            fontSize: 14.6,
-            color: color ?? context.secondaryColor,
-          ),
+          style: TextStyle(fontSize: 14.6, color: color ?? context.secondary),
         ),
 
         if (hasIcon) ...[
-          Icon(Icons.circle, size: 3.2, color: context.secondaryColor),
-          Icon(icon, size: 12, color: context.primaryColor),
+          Icon(Icons.circle, size: 3.2, color: context.secondary),
+          Icon(icon, size: 12, color: context.primary),
         ],
       ],
     );
@@ -120,7 +116,7 @@ class Bio extends StatelessWidget {
             _data,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: context.texts.bodyLarge?.copyWith(color: color),
+            style: context.bl?.copyWith(color: color),
           );
   }
 }
@@ -137,12 +133,9 @@ class MetaItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(_icon, size: size ?? 16, color: context.hintColor),
+        Icon(_icon, size: size ?? 16, color: context.hint),
         const SizedBox(width: 4),
-        Text(
-          _text,
-          style: context.texts.bodyLarge?.copyWith(color: context.hintColor),
-        ),
+        Text(_text, style: context.bl?.copyWith(color: context.hint)),
       ],
     );
   }
@@ -166,12 +159,12 @@ class MetaLink extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         icon is IconData
-            ? Icon(icon, size: size, color: context.hintColor)
+            ? Icon(icon, size: size, color: context.hint)
             : Image.asset(
                 '$icon'.toAsset(true),
                 width: size,
                 height: size,
-                color: context.hintColor,
+                color: context.hint,
               ),
         const SizedBox(width: 6),
 
@@ -179,7 +172,7 @@ class MetaLink extends StatelessWidget {
           onTap: () => _launchUrl(_data),
           child: Text(
             _data.toUrl,
-            style: context.texts.bodyLarge?.copyWith(color: Colors.blue),
+            style: context.bl?.copyWith(color: Colors.blue),
           ),
         ),
       ],
@@ -204,12 +197,12 @@ class FollowBanner extends StatelessWidget {
       spacing: 12,
       padding: EdgeInsets.only(left: start),
       children: [
-        Icon(Icons.person, color: context.hintColor, size: 18),
+        Icon(Icons.person, color: context.hint, size: 18),
         Text(
           title,
-          style: context.texts.bodyMedium?.copyWith(
+          style: context.bm?.copyWith(
             fontWeight: FontWeight.w400,
-            color: context.hintColor,
+            color: context.hint,
           ),
         ),
       ],

@@ -181,7 +181,7 @@ class _SignUpState extends State<SignUp> {
                 _confirm
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: context.hintColor,
+                color: context.hint,
               ),
               onPressed: () => setState(() => _confirm = !_confirm),
             ),
@@ -232,7 +232,7 @@ class _SignUpState extends State<SignUp> {
     _visible = false;
     _confirm = false;
     grepo.clearFor(_key);
-    _uinput.dispose();
+    _uinput.clear();
     super.dispose();
   }
 }

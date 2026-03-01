@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/sub/animated_avatar.dart';
 
 class AvatarEditable extends StatelessWidget {
@@ -21,16 +22,14 @@ class AvatarEditable extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       customBorder: const CircleBorder(),
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: StackedOverlap(
         alignment: AlignmentGeometry.center,
+        nextChild: AnimatedAvatar(
+          _source,
+          size: size,
+          padding: EdgeInsets.symmetric(vertical: spacing),
+        ),
         children: [
-          AnimatedAvatar(
-            _source,
-            size: size,
-            padding: EdgeInsets.symmetric(vertical: spacing),
-          ),
-
           // Dark overlay (optional but very X-like)
           Container(
             width: size,

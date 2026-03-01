@@ -7,9 +7,9 @@ class BreakSection extends StatelessWidget {
   final Color? color;
   const BreakSection({
     super.key,
-    this.height = 8,
-    this.bold = .8,
-    this.opacity = .32,
+    this.height = 6,
+    this.bold = .6,
+    this.opacity = .24,
     this.color,
   });
 
@@ -18,7 +18,7 @@ class BreakSection extends StatelessWidget {
     return Divider(
       height: height,
       thickness: bold,
-      color: color ?? context.dividerColor.withValues(alpha: opacity),
+      color: color ?? context.divider.withValues(alpha: opacity),
     );
   }
 }

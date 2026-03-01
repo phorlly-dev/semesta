@@ -62,12 +62,12 @@ class UserProfile extends StatelessWidget {
                         ? IconButton(
                             onPressed: () {},
                             icon: Icon(Icons.settings),
-                            color: context.outlineColor,
+                            color: context.outline,
                           )
                         : IconButton(
                             onPressed: () {},
                             icon: Icon(Icons.search),
-                            color: context.outlineColor,
+                            color: context.outline,
                           ),
                     toolbar: visible ? kToolbarHeight : 0,
                   ),

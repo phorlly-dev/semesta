@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:semesta/app/services/firebase_service.dart';
+import 'package:semesta/public/extensions/json_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/functions/logger.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
@@ -11,6 +13,7 @@ enum QueryMode { normal, next, refresh }
 typedef Runs<T> = AsWait Function(T run);
 
 mixin RepositoryMixin<T> on FirebaseService {
+  final docId = FieldPath.documentId;
   final Mapper<T> _cache = {};
 
   void clearCached(String id) {
@@ -30,7 +33,7 @@ mixin RepositoryMixin<T> on FirebaseService {
   Wait<T?> show(String id) async {
     if (_cache.containsKey(id)) return _cache[id];
 
-    final res = getOne(await collection(colName).doc(id).get(), fromState);
+    final res = getOne(await reference(id).get(), fromState);
     _cache[id] = res;
 
     return res;
@@ -40,15 +43,12 @@ mixin RepositoryMixin<T> on FirebaseService {
   Wait<T?> view(String id, {String other = '', String key = 'uname'}) async {
     if (other.isEmpty) return show(id);
 
-    if (_cache.containsKey(other)) return _cache[other];
-    final res = await collection(colName)
+    return collection(colName)
         .limit(1)
+        .orderBy(key, descending: true)
         .where(key, isEqualTo: other)
         .get()
         .then((value) => getOne(value.docs[0], fromState));
-    _cache[other] = res;
-
-    return res;
   }
 
   /// Get all documents (basic)
@@ -84,6 +84,9 @@ mixin RepositoryMixin<T> on FirebaseService {
     bool descending = true,
     QueryMode mode = QueryMode.normal,
   }) async {
+    // Early guard
+    if (conditions.nil) return const [];
+
     Query<AsMap> res = collection(colName)
         .orderBy(orderKey, descending: descending)
         .limit(mode == QueryMode.refresh ? 100 : limit);
@@ -104,7 +107,7 @@ mixin RepositoryMixin<T> on FirebaseService {
   Sync<T> sync$(String doc) {
     assert(doc.isNotEmpty, 'Document ID must not be empty');
     return handler(
-      () => collection(colName).doc(doc).snapshots().map((doc) {
+      () => reference(doc).snapshots().map((doc) {
         return getOne(doc, fromState);
       }),
       message: 'Failed to stream data in: $doc',
@@ -130,6 +133,10 @@ mixin RepositoryMixin<T> on FirebaseService {
     return db.doc(doc);
   }
 
+  DocumentReference<AsMap> reference([String? path]) {
+    return collection(colName).doc(path);
+  }
+
   AsWait submit(Runs<WriteBatch> start) => handler(() async {
     await start(db.batch());
   }, message: 'Failed to submit batch operation');
@@ -141,9 +148,12 @@ mixin RepositoryMixin<T> on FirebaseService {
     });
   }
 
-  Wait callable(String name, [AsMap params = const {}]) async {
-    final data = await fn.httpsCallable(name).call(params);
-    print("The Data: ${data.data}");
+  Wait<Object> callable(String name, [AsMap params = const {}]) async {
+    final opt = HttpsCallableOptions(limitedUseAppCheckToken: true);
+    final res = await fn.httpsCallable(name, options: opt).call<Object>(params);
+
+    HandleLogger.info('The function $name, return data: ${res.data}');
+    return res.data;
   }
 
   Waits<T> getInOrder(
@@ -154,7 +164,8 @@ mixin RepositoryMixin<T> on FirebaseService {
     if (values.isEmpty) return const [];
 
     return collection(colName)
-        .where(FieldPath.documentId, whereIn: values)
+        .orderBy(docId, descending: true)
+        .where(docId, whereIn: values)
         .limit(mode == QueryMode.refresh ? 100 : limit)
         .get()
         .then((value) => getSelected(values, value, fromState));
@@ -184,7 +195,8 @@ mixin RepositoryMixin<T> on FirebaseService {
     bool descending = true,
     QueryMode mode = QueryMode.normal,
   }) async {
-    assert(col.isNotEmpty, 'Collection and Document ID must not be empty');
+    // Early guard
+    if (conditions.nil) return const [];
 
     Query<AsMap> res = subcollection(col)
         .orderBy(orderKey, descending: descending)
@@ -211,7 +223,8 @@ mixin RepositoryMixin<T> on FirebaseService {
     bool descending = true,
     QueryMode mode = QueryMode.normal,
   }) async {
-    assert(col.isNotEmpty, 'Collection and Document ID must not be empty');
+    // Early guard
+    if (conditions.nil) return const [];
 
     Query<AsMap> res = subcollection(col)
         .orderBy(orderKey, descending: descending)

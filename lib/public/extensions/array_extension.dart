@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:semesta/app/models/author.dart';
 import 'package:semesta/app/models/feed.dart';
+import 'package:semesta/app/models/media.dart';
 import 'package:semesta/app/models/reaction.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
@@ -98,7 +99,7 @@ extension FeedListX on List<Feed> {
   /// and actor information from the controllers, and then applying the provided reactions to determine the action state for each feed.
   List<FeedView> fromActions({
     String? uid,
-    FeedKind type = FeedKind.posts,
+    FeedKind type = FeedKind.post,
     List<Reaction> actions = const [],
   }) => map((feed) {
     final action = actions.followMe((value) => value.id);
@@ -115,18 +116,18 @@ extension FeedListX on List<Feed> {
     return switch (post.type) {
       Create.quote => FeedView(
         post,
-        kind: FeedKind.quotes,
+        kind: FeedKind.quote,
         created: post.createdAt,
         uid: uid ?? post.uid,
-        rid: post.toId(kind: FeedKind.quotes),
+        rid: post.toId(kind: FeedKind.quote),
       ),
 
       Create.reply => FeedView(
         post,
-        kind: FeedKind.replies,
+        kind: FeedKind.reply,
         created: post.createdAt,
         uid: uid ?? post.uid,
-        rid: post.toId(kind: FeedKind.replies),
+        rid: post.toId(kind: FeedKind.reply),
       ),
 
       Create.post => FeedView(
@@ -165,4 +166,20 @@ extension ReactionListX on List<Reaction> {
 extension IterableX<T> on Iterable<T> {
   /// Convert an Iterable to a List with unique elements, preserving order.
   List<T> get toArray => toSet().toList();
+}
+
+extension ArrayX<T> on List<T>? {
+  bool get nil => this == null;
+  bool get notNil => !nil;
+}
+
+extension MediaListX on List<Media>? {
+  AsList changable([bool isUrl = true]) {
+    final media = this;
+    return media.notNil
+        ? media!.map((m) {
+            return m.img ? (isUrl ? m.url : m.path) : m.others[isUrl ? 0 : 1];
+          }).toList()
+        : const [];
+  }
 }

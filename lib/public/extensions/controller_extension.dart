@@ -23,7 +23,7 @@ extension ActionControllerX on ActionController {
     (author, me, them) => StatusView(
       author,
       iFollow: me,
-      theyFollow: them,
+      uFollow: them,
       authed: currentedUser(uid),
     ),
   ).shareReplay(maxSize: 1);
@@ -48,7 +48,6 @@ extension ActionControllerX on ActionController {
       (post, favorited, bookmarked, reposted) => ActionsView(
         post,
         target,
-        pid: post.id,
         reposted: reposted,
         favorited: favorited,
         bookmarked: bookmarked,
@@ -76,10 +75,10 @@ extension PostControllerX on PostController {
     String uid, [
     QueryMode mode = QueryMode.normal,
   ]) async {
-    return [
+    return Future.value([
       ...await loadUserPosts(uid, mode),
       ...await loadUserReposts(uid, mode),
-    ].sortOrder;
+    ]);
   }
 
   /// A helper method to combine a user's posts, reposts,
@@ -88,11 +87,11 @@ extension PostControllerX on PostController {
     String uid, [
     QueryMode mode = QueryMode.normal,
   ]) async {
-    return [
+    return Future.value([
       ...await loadUserPosts(uid, mode),
       ...await loadUserReposts(uid, mode),
       ...await loadUserComments(uid, mode),
-    ].sortOrder;
+    ]);
   }
 
   /// A helper method to refresh the user's posts and comments by clearing the current state
@@ -110,7 +109,6 @@ extension PostControllerX on PostController {
         apply: (items) => pstate.assignAll(items),
         onError: () => _showError('Failed to refresh'),
       ),
-
       loadLatest(
         fetch: () => combineFeeds(currentUid, QueryMode.refresh),
         apply: (items) => cstate.assignAll(items),
@@ -121,23 +119,19 @@ extension PostControllerX on PostController {
 
   /// A helper method to refresh the user's posts by clearing the current state
   /// and reloading the latest data, used for pull-to-refresh functionality on the profile feed.
-  AsWait refreshPost() async {
-    await loadLatest(
-      fetch: () => loadMoreForYou(QueryMode.refresh),
-      apply: (items) => _state(getKey()).set(items.rankFeed(refreshSeed)),
-      onError: () => _showError('Failed to refresh'),
-    );
-  }
+  AsWait refreshPost() => loadLatest(
+    fetch: () => loadMoreForYou(QueryMode.refresh),
+    apply: (items) => _state(getKey()).set(items.rankFeed(refreshSeed)),
+    onError: () => _showError('Failed to refresh'),
+  );
 
   /// A helper method to refresh the posts from followed users by clearing the current state
   /// and reloading the latest data, used for pull-to-refresh functionality on the home feed.
-  AsWait refreshFollowing() async {
-    await loadLatest(
-      fetch: () => loadMoreFollowing(QueryMode.refresh),
-      apply: (items) => _state(getKey(screen: Screen.following)).merge(items),
-      onError: () => _showError('Failed to refresh'),
-    );
-  }
+  AsWait refreshFollowing() => loadLatest(
+    fetch: () => loadMoreFollowing(QueryMode.refresh),
+    apply: (items) => _state(getKey(screen: Screen.following)).merge(items),
+    onError: () => _showError('Failed to refresh'),
+  );
 
   void _showError(String title) {
     final message = error.value ?? 'Unknown error';

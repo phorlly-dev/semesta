@@ -15,8 +15,28 @@ class FeedController {
         return this._repo.setReply;
     }
 
-    public onToggle() {
-        return this._repo.setToggle;
+    public onLike() {
+        return this._repo.setLikeInPost;
+    }
+
+    public onSublike() {
+        return this._repo.setLikeInReply;
+    }
+
+    public onRepost() {
+        return this._repo.setRepostInPost;
+    }
+
+    public onSubrepost() {
+        return this._repo.setRepostInReply;
+    }
+
+    public onSave() {
+        return this._repo.setSaveInPost;
+    }
+
+    public onSubsave() {
+        return this._repo.setSaveInReply;
     }
 }
 

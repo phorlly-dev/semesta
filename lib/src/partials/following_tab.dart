@@ -6,15 +6,14 @@ import 'package:semesta/src/components/global/cached_tab.dart';
 import 'package:semesta/src/components/global/feed_threaded.dart';
 
 class FollowingTab extends StatelessWidget {
-  final ScrollController? scroller;
-  const FollowingTab({super.key, this.scroller});
+  const FollowingTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     final kf = getKey(id: pctrl.currentUid, screen: Screen.following);
     return CachedTab(
+      keyId: kf,
       controller: pctrl,
-      scroller: scroller,
       cache: pctrl.stateFor(kf),
       message: "There's no posts in following yet.",
       onInit: pctrl.loadMoreFollowing,

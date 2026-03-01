@@ -22,7 +22,7 @@ class AppDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: context.defaultColor,
+      backgroundColor: context.scaffold,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(16),
@@ -88,7 +88,7 @@ class AppDrawer extends StatelessWidget {
         spacing: 12,
         children: [
           AnimatedCount(
-            _user.following,
+            _user.follows.i,
             kind: FeedKind.following,
             onTap: () {
               context.openFollow(
@@ -102,8 +102,8 @@ class AppDrawer extends StatelessWidget {
           ),
 
           AnimatedCount(
-            _user.followers,
-            kind: FeedKind.followers,
+            _user.follows.u,
+            kind: FeedKind.follower,
             onTap: () {
               context.openFollow(
                 routes.friendship,
@@ -121,9 +121,7 @@ class AppDrawer extends StatelessWidget {
 
   Widget _menu(BuildContext context) {
     final icon = 24.0;
-    final text = context.texts.titleMedium?.copyWith(
-      fontWeight: FontWeight.bold,
-    );
+    final text = context.tm?.copyWith(fontWeight: FontWeight.bold);
 
     return Expanded(
       child: ListView(
@@ -200,7 +198,7 @@ class AppDrawer extends StatelessWidget {
       IconButton(
         tooltip: 'Logout',
         onPressed: octrl.logout,
-        color: context.errorColor,
+        color: context.error,
         icon: const Icon(Icons.logout, size: 24),
       ),
     ],

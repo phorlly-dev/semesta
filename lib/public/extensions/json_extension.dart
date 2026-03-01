@@ -21,7 +21,13 @@ extension AsMapX on AsMap {
   String get pid => from<String>('pid');
   String asText(String key) => from<String>(key);
   int asInt(String key) => from<int>(key);
-  double asDouble(String key) => from<double>(key);
+  double asDouble(String key) {
+    final value = this[key];
+    if (value is int) return value.toDouble();
+
+    return from<double>(key);
+  }
+
   bool asBool(String key) => from<bool>(key);
 
   /// A helper method to parse a value from the map as an enum of type T,
@@ -49,7 +55,7 @@ extension AsMapX on AsMap {
   }
 
   /// Parse a value from the map as a list of strings, used for fields that store arrays of strings in the database.
-  AsList asArray(String key) => parseToList(from(key));
+  List<T> asArray<T>(String key) => parseToList<T>(from(key));
 
   // Convenience getters for common fields
   DateTime get created => asDate('created_at');
@@ -95,4 +101,6 @@ extension AsMapX on AsMap {
 
     return result;
   }
+
+  bool get nil => values.any((v) => v is List && v.isEmpty);
 }

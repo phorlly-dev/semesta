@@ -26,9 +26,7 @@ class MentiionPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = context.texts.titleMedium?.copyWith(
-      overflow: TextOverflow.ellipsis,
-    );
+    final style = context.tm?.copyWith(overflow: TextOverflow.ellipsis);
 
     return ValueListenableBuilder(
       valueListenable: _mentions,
@@ -39,7 +37,7 @@ class MentiionPanel extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: context.primaryColor,
+                color: context.primary,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.search, color: Colors.white),
@@ -100,7 +98,7 @@ class MentiionPanel extends StatelessWidget {
                                         Icon(
                                           Icons.verified,
                                           size: 14,
-                                          color: context.primaryColor,
+                                          color: context.primary,
                                         ),
                                       ],
                                     ],

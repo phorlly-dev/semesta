@@ -109,15 +109,35 @@ extension BuildContextX on BuildContext {
     enableRecording: enableRecording,
   );
 
-  Color get hintColor => theme.hintColor;
-  Color get cardColor => theme.cardColor;
-  Color get errorColor => colors.error;
-  Color get primaryColor => colors.primary;
-  Color get outlineColor => colors.outline;
-  Color get secondaryColor => colors.secondary;
-  Color get defaultColor => theme.scaffoldBackgroundColor;
-  Color get dividerColor => theme.dividerColor.withValues(alpha: 0.5);
-  Color? get navigatColor => theme.bottomNavigationBarTheme.backgroundColor;
+  TextStyle? get bs => texts.bodySmall;
+  TextStyle? get bm => texts.bodyMedium;
+  TextStyle? get bl => texts.bodyLarge;
+
+  TextStyle? get ts => texts.titleSmall;
+  TextStyle? get tm => texts.titleMedium;
+  TextStyle? get tl => texts.titleLarge;
+
+  TextStyle? get ds => texts.displaySmall;
+  TextStyle? get dm => texts.displayMedium;
+  TextStyle? get dl => texts.displayLarge;
+
+  TextStyle? get hs => texts.headlineSmall;
+  TextStyle? get hm => texts.headlineMedium;
+  TextStyle? get hl => texts.headlineLarge;
+
+  TextStyle? get ls => texts.labelSmall;
+  TextStyle? get lm => texts.labelMedium;
+  TextStyle? get ll => texts.labelLarge;
+
+  Color get hint => theme.hintColor;
+  Color get card => theme.cardColor;
+  Color get error => colors.error;
+  Color get primary => colors.primary;
+  Color get outline => colors.outline;
+  Color get secondary => colors.secondary;
+  Color get scaffold => theme.scaffoldBackgroundColor;
+  Color get divider => theme.dividerColor.withValues(alpha: 0.5);
+  Color? get navigate => theme.bottomNavigationBarTheme.backgroundColor;
 
   VisibleOption get _tap => VisibleOption(this);
   IconData toIcon(Visible v) => _tap.getIcon(v);
@@ -179,7 +199,7 @@ extension BuildContextX on BuildContext {
     MainAxisSize size = MainAxisSize.min,
   }) => showModalBottomSheet<T>(
     context: this,
-    backgroundColor: theme.cardColor,
+    backgroundColor: card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -235,11 +255,8 @@ extension BuildContextX on BuildContext {
           ? [
               TextButton.icon(
                 onPressed: () => context.pop(),
-                icon: Icon(Icons.close, color: context.hintColor),
-                label: Text(
-                  'Cancel',
-                  style: TextStyle(color: context.hintColor),
-                ),
+                icon: Icon(Icons.close, color: hint),
+                label: Text('Cancel', style: TextStyle(color: hint)),
               ),
               TextButton.icon(
                 onPressed: onConfirm,
@@ -252,4 +269,9 @@ extension BuildContextX on BuildContext {
       actionsAlignment: MainAxisAlignment.center,
     ),
   );
+}
+
+extension WidgetX on Widget? {
+  bool get nil => this == null;
+  bool get notNil => !nil;
 }

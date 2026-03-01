@@ -14,13 +14,16 @@ class FirebaseService {
     final opt = DefaultFirebaseOptions.currentPlatform;
     final app = await Firebase.initializeApp(options: opt);
 
+    await gg.initialize(serverClientId: token);
+    await check.activate(
+      providerAndroid: const AndroidDebugProvider(),
+      providerWeb: ReCaptchaV3Provider('recaptcha-v3-site-key'),
+    );
+
     FirebaseAuth.instanceFor(app: app);
     FirebaseAppCheck.instanceFor(app: app);
     FirebaseFunctions.instanceFor(app: app);
     FirebaseStorage.instanceFor(app: app);
-
-    await check.activate();
-    await gg.initialize(serverClientId: token);
   }
 
   GoogleSignIn get gg => GoogleSignIn.instance;

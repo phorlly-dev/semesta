@@ -33,7 +33,7 @@ class ActionsBar extends StatelessWidget {
               // Comment
               ActionButton(
                 icon: 'comment.png',
-                label: _actions.comments,
+                label: _actions.comment,
                 iconColor: color,
                 textColor: color,
                 onPressed: () async {
@@ -44,7 +44,7 @@ class ActionsBar extends StatelessWidget {
               // Repost
               ActionButton(
                 icon: Icons.autorenew_rounded,
-                label: _actions.reposts + _actions.quotes,
+                label: _actions.repost + _actions.quote,
                 textColor: color,
                 iconColor: _actions.reposted ? Colors.green : color,
                 active: _actions.reposted,
@@ -56,7 +56,7 @@ class ActionsBar extends StatelessWidget {
                 icon: _actions.favorited
                     ? Icons.favorite
                     : Icons.favorite_border,
-                label: _actions.favorites,
+                label: _actions.favorite,
                 active: _actions.favorited,
                 textColor: color,
                 iconColor: _actions.favorited ? Colors.redAccent : color,
@@ -69,7 +69,7 @@ class ActionsBar extends StatelessWidget {
               // Views
               ActionButton(
                 icon: Icons.remove_red_eye_outlined,
-                label: _actions.views,
+                label: _actions.view,
                 iconColor: color,
                 textColor: color,
               ),

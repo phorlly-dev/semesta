@@ -16,8 +16,9 @@ import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/src/components/composer/hashtag_panel.dart';
 import 'package:semesta/src/components/composer/mention_panel.dart';
 import 'package:semesta/src/components/composer/post_composer.dart';
-import 'package:semesta/src/components/layout/nav_bar.dart';
+import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/grouped_actions.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
@@ -122,82 +123,84 @@ class _GenericComposerState extends State<GenericComposer> {
         loading: loading,
         message: 'Posting',
         child: PageLayout(
-          color: context.cardColor,
-          header: AppNavBar(
-            middle: Text(_action.getTitle),
-            end: AnimatedButton(
-              onPressed: !hasContent ? null : _submit,
-              bgColor: !hasContent ? Colors.lightBlueAccent : Colors.blueAccent,
-              label: loading ? 'Posting...' : _action.getActionLabel,
-              textColor: Colors.white,
-            ),
-          ),
+          color: context.card,
 
           // ---- Main content ----
-          content: Stack(
-            children: [
-              Positioned.fill(
-                child: PostComposer(
-                  author,
-                  input: _input,
-                  parent: widget.parent,
-                  assets: files.toList(),
-                  label: _action.getLabel,
-                  onRemove: (index) => files.removeAt(index),
-                  isReply: isReply,
-                  onChanged: (value) {
-                    pctrl.message.value = value;
-                    grepo.onValChanged(
-                      value,
-                      onMetion: (mentions) => _mentions.value = mentions,
-                      onHashtag: (hashtags) => _hashtags.value = hashtags,
-                    );
-                  },
-                ),
-              ),
-
-              if (paneled) ...[
-                Positioned(
-                  top: .52.sh,
-                  left: 0,
-                  right: 0,
-                  child: DirectionY(
-                    color: context.cardColor,
-                    size: MainAxisSize.min,
-                    children: [
-                      const BreakSection(height: 1, bold: .5),
-
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: context.height * .5,
-                        ),
-                        child: mentioned
-                            ? MentiionPanel(
-                                _mentions,
-                                value: grepo.element.value,
-                                loading: grepo.loading.value,
-                                onSelected: (value) {
-                                  grepo.insertToken(value);
-                                  _mentions.value = [];
-                                },
-                              )
-                            : hashtaged
-                            ? HashtagPanel(
-                                hashtags: _hashtags,
-                                value: grepo.element.value,
-                                loading: grepo.loading.value,
-                                onSelected: (value) {
-                                  grepo.insertToken(value);
-                                  _hashtags.value = [];
-                                },
-                              )
-                            : null,
-                      ),
-                    ],
+          content: StackedOverlap(
+            firstChild: PostComposer(
+              author,
+              input: _input,
+              parent: widget.parent,
+              assets: files.toList(),
+              label: _action.getLabel,
+              onRemove: (index) => files.removeAt(index),
+              isReply: isReply,
+              onChanged: (value) {
+                pctrl.message.value = value;
+                grepo.onValChanged(
+                  value,
+                  onMetion: (mentions) => _mentions.value = mentions,
+                  onHashtag: (hashtags) => _hashtags.value = hashtags,
+                );
+              },
+              children: [
+                AppNavBarSliver(
+                  pinned: true,
+                  middle: Text(_action.getTitle),
+                  end: AnimatedButton(
+                    onPressed: !hasContent ? null : _submit,
+                    bgColor: !hasContent
+                        ? Colors.lightBlueAccent
+                        : Colors.blueAccent,
+                    label: loading ? 'Posting...' : _action.getActionLabel,
+                    textColor: Colors.white,
                   ),
                 ),
+                SliverToBoxAdapter(child: const BreakSection()),
+                SliverToBoxAdapter(child: const SizedBox(height: 8)),
               ],
-            ],
+            ),
+            nextChild: paneled
+                ? Positioned(
+                    top: .6.sh,
+                    left: 0,
+                    right: 0,
+                    child: DirectionY(
+                      color: context.card,
+                      size: MainAxisSize.min,
+                      children: [
+                        const BreakSection(height: 1, bold: .5),
+
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: context.height * .5,
+                          ),
+                          child: mentioned
+                              ? MentiionPanel(
+                                  _mentions,
+                                  value: grepo.element.value,
+                                  loading: grepo.loading.value,
+                                  onSelected: (value) {
+                                    grepo.insertToken(value);
+                                    _mentions.value = [];
+                                  },
+                                )
+                              : hashtaged
+                              ? HashtagPanel(
+                                  hashtags: _hashtags,
+                                  value: grepo.element.value,
+                                  loading: grepo.loading.value,
+                                  onSelected: (value) {
+                                    grepo.insertToken(value);
+                                    _hashtags.value = [];
+                                  },
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
           ),
 
           // ✅ Fixed bottom actions
@@ -212,7 +215,7 @@ class _GenericComposerState extends State<GenericComposer> {
                         icon: _visible.icon,
                         color: color,
                         canPop: false,
-                        style: context.texts.bodyMedium?.copyWith(color: color),
+                        style: context.bm?.copyWith(color: color),
                         sizeIcon: 18,
                         onTap: isRepost
                             ? null
@@ -233,7 +236,7 @@ class _GenericComposerState extends State<GenericComposer> {
                       },
                     ),
 
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 24),
                   ],
                 )
               : null,

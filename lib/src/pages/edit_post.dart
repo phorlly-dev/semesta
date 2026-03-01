@@ -79,7 +79,7 @@ class _EditPostPageState extends State<EditPostPage> {
                   child: AnimatedButton(
                     label: loading ? 'Saving…' : 'Save',
                     bgColor: hasText ? Colors.green : Colors.blueGrey,
-                    textColor: context.defaultColor,
+                    textColor: context.scaffold,
                     onPressed: hasText
                         ? () async {
                             final updated = post.copyWith(
@@ -131,9 +131,7 @@ class _EditPostPageState extends State<EditPostPage> {
                     sizeIcon: 18,
                     canPop: false,
                     color: Colors.blueAccent,
-                    style: context.texts.bodyMedium?.copyWith(
-                      color: Colors.blueAccent[100],
-                    ),
+                    style: context.bm?.copyWith(color: Colors.blueAccent[100]),
                     onTap: () => context.openVisible(_option, (opt) {
                       setState(() {
                         _option = opt;

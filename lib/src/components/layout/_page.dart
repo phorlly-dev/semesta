@@ -19,13 +19,13 @@ class PageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: color ?? context.defaultColor,
+      backgroundColor: color ?? context.scaffold,
       appBar: header,
       drawer: menu == null ? null : SafeArea(child: menu!),
-      body: SafeArea(child: content ?? SizedBox.shrink()),
+      body: SafeArea(child: Container(child: content ?? SizedBox.shrink())),
+      bottomSheet: popup,
       floatingActionButton: button,
       bottomNavigationBar: footer,
-      bottomSheet: popup,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
     );

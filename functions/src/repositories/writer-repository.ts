@@ -1,87 +1,97 @@
-import { HttpsError } from "firebase-functions/https";
 import ICachedService from "../services/cached-service";
-import { Table, Kind, Path } from "../types/enum";
+import { Table, Path, Index } from "../types/enum";
 import { TData } from "../types/type";
 import { Mention, Reaction } from "../models/actions";
-import Media from "../models/caches";
+import { Media, User } from "../models/caches";
 
 class WriterRepository extends ICachedService {
-    public get setFollow() {
-        return this.ask$((auth, data) => {
-            const id = auth?.uid;
-            const tid: string = data?.target_id;
-
-            if (!id) throw new HttpsError("unauthenticated", "Login required");
-            if (!tid || id === tid) throw new HttpsError("invalid-argument", "Invalid target user.");
-
-            return this._follow(id, tid);
-        });
-    }
-
+    ///Main Functions
     public get setUser() {
         return this.action$(Path.user, {
-            onCreated: async (data) => {
-                await this._mention(data);
+            onCreated: async (data, kind) => {
+                await Promise.allSettled([this._mention({ ...data, kind }), this._search({ ...data, kind })]);
             },
-            onChanged: async (before, after) => {
-                await Promise.all([this._avatar(before, after), this._mention(after)]);
+            onChanged: async (before, after, kind) => {
+                await Promise.allSettled([
+                    this._mention({ ...after, kind }),
+                    this._avatar(before, after),
+                    this._search({ ...after, kind }),
+                ]);
             },
-            onCleared: async (data) => {
-                await Promise.all([this._avatar(data), this._mention(data, true)]);
+            onCleared: async (data, kind) => {
+                await Promise.allSettled([
+                    this._avatar(data),
+                    this._mention({ ...data, kind }),
+                    this._search({ ...data, kind }),
+                ]);
             },
         });
     }
 
-    private _follow = (id: string, tid: string) => {
-        const iref = this.col$(Table.user).doc(id);
-        const uref = this.col$(Table.user).doc(tid);
-
-        const following_ref = iref.collection(Kind.following).doc(tid);
-        const follower_ref = uref.collection(Kind.follower).doc(id);
-
-        return this.execute$(async (run) => {
-            const res = await run.get(following_ref);
-            if (res.exists) {
-                // UNFOLLOW
-                run.delete(following_ref);
-                run.delete(follower_ref);
-
-                run.update(iref, { following: this.sub$ });
-                run.update(uref, { followers: this.sub$ });
-
-                return { following: false };
-            } else {
-                // FOLLOW
-                const data = { id, tid };
-                run.set(following_ref, new Reaction({ ...data, type: Kind.following }).state);
-                run.set(follower_ref, new Reaction({ ...data, type: Kind.follower }).state);
-
-                run.update(iref, { following: this.add$ });
-                run.update(uref, { followers: this.add$ });
-
-                return { following: true };
-            }
+    ///Sub Funtions
+    public get setFollow() {
+        return this.action$(Path.follow, {
+            onCreated: async (data, kind) => {
+                await this._resolver({ ...data, kind });
+            },
+            onChanged: async (_before, _after) => {},
+            onCleared: async (data, kind) => {
+                await this._resolver({ ...data, kind });
+            },
         });
+    }
+
+    ///Helper Funtions
+    private _resolver = async (data: TData) => {
+        if (!data) return;
+
+        const state = new Reaction(data).state;
+        const _ref = this.col$(Table.user);
+        const iref = _ref.doc(state.id);
+        const uref = _ref.doc(state.tid);
+
+        const start = this.check$(data.kind);
+        const operation = start.d ? this.sub$ : this.add$;
+
+        await Promise.all([iref.update({ "follows.i": operation }), uref.update({ "follows.u": operation })]);
     };
 
     private _avatar = async (before: TData, after?: TData) => {
+        if (!before) return;
+
         const old_media = new Media(before?.media ?? {}).state;
         const new_media = new Media(after?.media ?? {}).state;
 
-        if (before && after)
-            await Promise.all([
-                this.clearIf$(old_media?.path, new_media?.path),
-                this.clearIf$(old_media?.others[1], new_media?.others[1]),
-            ]);
-        else await Promise.all([this.clearElse$(old_media?.path), this.clearElse$(old_media?.others[1])]);
+        before && after
+            ? await Promise.all([
+                  this.clearIf$(old_media?.path, new_media?.path),
+                  this.clearIf$(old_media?.others[1], new_media?.others[1]),
+              ])
+            : await Promise.all([this.clearElse$(old_media?.path), this.clearElse$(old_media?.others[1])]);
     };
 
-    private _mention = async (data: TData, inactive = false) => {
-        if (!data) throw new HttpsError("not-found", "No data found in the user");
+    private _mention = async (data: TData) => {
+        if (!data) return;
 
-        const ref = this.col$(Table.mention).doc(data?.uname.toLocaleLowerCase());
-        if (inactive && data) await ref.delete();
-        else await ref.set(new Mention({ ...data, url: data?.media?.url }).state, { merge: true });
+        const state = new Mention({ ...data, url: data.media?.url }).state;
+        const ref = this.col$(Table.mention).doc(state.uname.toLocaleLowerCase());
+
+        const start = this.check$(data.kind);
+        start.d ? await ref.delete() : await ref.set(state, { merge: true });
+    };
+
+    private _search = async (data: TData) => {
+        if (!data) return;
+
+        const indexName = Index.human;
+        const state = new User(data).state;
+        const setObject = this.find$.saveObject({ indexName, body: state });
+        const clearObject = (objectID: string) => this.find$.deleteObject({ indexName, objectID });
+
+        const start = this.check$(data.kind);
+        if (start.u) await Promise.all([clearObject(state.id), setObject]);
+        else if (start.d) await clearObject(state.objectID);
+        else await setObject;
     };
 }
 

@@ -23,8 +23,9 @@ class AppInitialize {
         WidgetsFlutterBinding.ensureInitialized();
 
         AssetPicker.registerObserve();
+
         // Enables logging with the photo_manager.
-        PhotoManager.setLog(true);
+        await PhotoManager.setLog(true);
 
         //Service
         await FirebaseService().init();

@@ -44,8 +44,8 @@ List<T> parseJsonList<T extends Object>(dynamic data, Defo<AsMap, T> from) {
 }
 
 /// Parses to either a List
-AsList parseToList(dynamic data) => handler(
-  () => AsList.from(data ?? const []),
+List<T> parseToList<T>(dynamic data) => handler(
+  () => List<T>.from(data ?? const []),
   type: MessageInfo.warning,
   message: 'Parsing to list',
 );

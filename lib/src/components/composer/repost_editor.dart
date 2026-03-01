@@ -68,17 +68,17 @@ class RepostEditor extends StatelessWidget {
                       AnimatedAvatar(
                         MediaSource.network(actor.media.url),
                         size: 32,
-                        padding: EdgeInsets.only(top: 2),
+                        padding: EdgeInsets.only(top: 8),
                       ),
 
                       const SizedBox(width: 8),
-                      Wrap(
-                        children: [
-                          DisplayName(actor.name),
-
-                          const SizedBox(width: 6),
-                          Username(actor.uname),
-                        ],
+                      Expanded(
+                        child: DirectionY(
+                          children: [
+                            DisplayName(actor.name),
+                            Username(actor.uname),
+                          ],
+                        ),
                       ),
 
                       const Spacer(),
@@ -95,10 +95,7 @@ class RepostEditor extends StatelessWidget {
                   const SizedBox(height: 8),
 
                   // input
-                  TextExpandable(
-                    parent.title,
-                    textColor: context.secondaryColor,
-                  ),
+                  TextExpandable(parent.title, textColor: context.secondary),
                 ],
               ),
 

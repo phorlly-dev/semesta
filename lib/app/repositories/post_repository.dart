@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/mixins/post_mixin.dart';
 import 'package:semesta/public/utils/type_def.dart';
@@ -17,7 +15,7 @@ class PostRepository extends IRepository<Feed> with PostMixin {
       // ORIGINAL POST
       // ─────────────────────────────────────────────
       case Create.post:
-        final newRef = _ref();
+        final newRef = reference();
         final payload = model.copyWith(id: newRef.id).toPayload();
         await newRef.set(payload);
         break;
@@ -28,7 +26,7 @@ class PostRepository extends IRepository<Feed> with PostMixin {
       case Create.quote:
         assert(id.isNotEmpty);
 
-        final newRef = _ref();
+        final newRef = reference();
         final payload = model.copyWith(id: newRef.id).toPayload();
         await newRef.set(payload);
         break;
@@ -39,7 +37,7 @@ class PostRepository extends IRepository<Feed> with PostMixin {
       case Create.reply:
         assert(id.isNotEmpty);
 
-        final newRef = _ref(id).collection(comments).doc();
+        final newRef = reference(id).collection(comments).doc();
         final payload = model.copyWith(id: newRef.id).toPayload();
         await newRef.set(payload);
         break;
@@ -47,65 +45,40 @@ class PostRepository extends IRepository<Feed> with PostMixin {
   }
 
   AsWait toggleReaction(
+    String currentUid,
     ActionTarget target, [
     ActionType type = ActionType.like,
-  ]) => switch (type) {
-    ActionType.like => switch (target) {
-      ParentTarget(:final pid) => callable('onToggle', {
-        'props': {keyId: pid, postId: null, 'name': FeedKind.likes.name},
-      }),
-      ChildTarget(:final pid, :final cid) => callable('onToggle', {
-        'props': {keyId: cid, postId: pid, 'name': FeedKind.likes.name},
-      }),
-    },
-    ActionType.save => switch (target) {
-      ParentTarget(:final pid) => callable('onToggle', {
-        'props': {keyId: pid, postId: null, 'name': FeedKind.saves.name},
-      }),
-      ChildTarget(:final pid, :final cid) => callable('onToggle', {
-        'props': {keyId: cid, postId: pid, 'name': FeedKind.saves.name},
-      }),
-    },
-    ActionType.repost => switch (target) {
-      ParentTarget(:final pid) => callable('onToggle', {
-        'props': {keyId: pid, postId: null, 'name': FeedKind.reposts.name},
-      }),
-      ChildTarget(:final pid, :final cid) => callable('onToggle', {
-        'props': {keyId: cid, postId: pid, 'name': FeedKind.reposts.name},
-      }),
-    },
+  ]) => switch (target) {
+    ParentTarget(:final pid) => toggle(pid, currentUid),
+    ChildTarget(:final pid, :final cid) => subtoggle(pid, cid, currentUid),
   };
 
   AsWait destroyPost(Feed post, [String col = comments]) {
     final id = post.id;
     final pid = post.pid;
-    final docRef = _ref(id).delete();
+    final docRef = reference(id).delete();
 
     clearCached(id);
     return switch (post.type) {
       Create.post => docRef,
       Create.quote => docRef,
-      Create.reply => _ref(pid).collection(col).doc(id).delete(),
+      Create.reply => reference(pid).collection(col).doc(id).delete(),
     };
   }
 
   AsWait modifyPost(Feed post, [String col = comments]) {
     final id = post.id;
     final pid = post.pid;
-    final docRef = _ref(id).update(post.toPayload());
+    final docRef = reference(id).update(post.toPayload());
 
     clearCached(id);
     return switch (post.type) {
       Create.post => docRef,
       Create.quote => docRef,
-      Create.reply => _ref(
+      Create.reply => reference(
         pid,
       ).collection(col).doc(id).update(post.toPayload()),
     };
-  }
-
-  DocumentReference<AsMap> _ref([String? path]) {
-    return collection(colName).doc(path);
   }
 
   @override

@@ -10,8 +10,9 @@ import 'package:semesta/src/components/global/items_builder.dart';
 typedef Load<T> = Def<List<T>>;
 
 class CachedTab<T extends HasAttributes> extends StatefulWidget {
-  final ICachedController<T> controller;
+  final String keyId;
   final Cacher<T> cache;
+  final ICachedController<T> controller;
   final bool isGrid, autoLoad, isBreak, scrollable;
 
   final Load<T> onInit;
@@ -22,6 +23,7 @@ class CachedTab<T extends HasAttributes> extends StatefulWidget {
 
   final String message;
   final Defo<T, Widget> builder;
+  final List<Widget> children;
 
   const CachedTab({
     super.key,
@@ -34,9 +36,11 @@ class CachedTab<T extends HasAttributes> extends StatefulWidget {
     required this.builder,
     this.isGrid = false,
     this.autoLoad = true,
+    this.keyId = '',
     this.isBreak = false,
     this.scrollable = true,
     this.message = 'No data available',
+    this.children = const [],
   });
 
   @override
@@ -95,9 +99,10 @@ class _CachedTabState<T extends HasAttributes> extends State<CachedTab<T>> {
       return ItemsBuilder(
         // Scroll
         scroller: widget.scroller,
+        scrollable: widget.scrollable,
 
         // State
-        scrollable: widget.scrollable,
+        keyId: widget.keyId,
         isGrid: widget.isGrid,
         isBreak: widget.isBreak,
         loading: ctrl.anyLoading,
@@ -116,6 +121,8 @@ class _CachedTabState<T extends HasAttributes> extends State<CachedTab<T>> {
         onMore: _handleMore,
         onRefresh: widget.onRefresh != null ? _handleRefresh : null,
         onRetry: _handleRetry,
+
+        children: widget.children,
       );
     });
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/integer_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
+import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 import 'package:semesta/src/widgets/sub/direction_x.dart';
@@ -16,7 +17,7 @@ class AnimatedCount extends StatelessWidget {
   const AnimatedCount(
     this._value, {
     super.key,
-    this.kind = FeedKind.posts,
+    this.kind = FeedKind.post,
     this.onTap,
     this.space = 4.6,
     this.color,
@@ -35,13 +36,13 @@ class AnimatedCount extends StatelessWidget {
             detailed ? state.value.toString() : state.value.format,
             style: TextStyle(
               fontWeight: FontWeight.w900,
-              color: context.secondaryColor,
+              color: context.secondary,
             ),
           ),
           Text(
-            state.key,
+            toCapitalize(state.key),
             style: TextStyle(
-              color: color ?? context.outlineColor,
+              color: color ?? context.outline,
               fontWeight: FontWeight.w600,
             ),
           ),

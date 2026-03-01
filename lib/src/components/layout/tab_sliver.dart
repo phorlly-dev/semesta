@@ -20,7 +20,7 @@ class TabSliver extends StatelessWidget {
       floating: floating,
       delegate: Delegate(
         builder: (min, max, shrink) => Material(
-          color: context.defaultColor,
+          color: context.scaffold,
           elevation: shrink > 0 ? 2 : 0,
           child: _tabBar,
         ),

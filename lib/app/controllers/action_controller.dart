@@ -30,24 +30,24 @@ class ActionController extends GetxController {
   }
 
   AsWait toggleFavorite(ActionsView actions) async {
-    await prepo.toggleReaction(actions.target);
-    final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.likes);
+    await prepo.toggleReaction(currentUid, actions.target);
+    final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.like);
     if (!actions.favorited) _pctrl.clearFor(_kl, rid);
   }
 
   AsWait toggleBookmark(ActionsView actions) async {
-    await prepo.toggleReaction(actions.target, ActionType.save);
+    await prepo.toggleReaction(currentUid, actions.target, ActionType.save);
     if (actions.bookmarked) {
       CustomToast.info('Added to Saved', title: 'Saved');
     } else {
-      final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.saves);
+      final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.save);
       _pctrl.clearFor(_kb, rid);
       CustomToast.warning('Removed from Saved', title: 'Saved');
     }
   }
 
   AsWait toggleRepost(ActionsView actions) async {
-    await prepo.toggleReaction(actions.target, ActionType.repost);
+    await prepo.toggleReaction(currentUid, actions.target, ActionType.repost);
     _pctrl.metaFor(_kf).dirty = true;
     _pctrl.metaFor(_kc).dirty = true;
 
@@ -56,7 +56,7 @@ class ActionController extends GetxController {
       _pctrl.addRepostToTabs(_kc, actions.feed);
       CustomToast.info('Added to Posts', title: 'Reposts');
     } else {
-      final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.reposts);
+      final rid = actions.feed.toId(puid: currentUid, kind: FeedKind.repost);
       _pctrl.clearFor(_kh, rid);
       _pctrl.clearFor(_kp, rid);
       _pctrl.clearFor(_kc, rid);

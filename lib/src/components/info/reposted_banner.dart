@@ -24,12 +24,12 @@ class RepostedBanner extends StatelessWidget {
             spacing: 6,
             padding: EdgeInsets.only(left: 34, top: 4, bottom: 2),
             children: [
-              Icon(Icons.autorenew_rounded, color: context.hintColor, size: 18),
+              Icon(Icons.autorenew_rounded, color: context.hint, size: 18),
               Text(
                 '$displayName reposted',
-                style: context.texts.labelLarge?.copyWith(
+                style: context.ll?.copyWith(
                   fontWeight: FontWeight.w500,
-                  color: context.hintColor,
+                  color: context.hint,
                 ),
               ),
             ],

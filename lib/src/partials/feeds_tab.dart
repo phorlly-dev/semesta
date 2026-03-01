@@ -12,8 +12,7 @@ import 'package:semesta/src/components/global/items_builder.dart';
 import 'package:semesta/src/components/global/feed_threaded.dart';
 
 class FeedsTab extends StatefulWidget {
-  final ScrollController? scroller;
-  const FeedsTab({super.key, this.scroller});
+  const FeedsTab({super.key});
 
   @override
   State<FeedsTab> createState() => _FeedsTabState();
@@ -58,9 +57,9 @@ class _FeedsTabState extends State<FeedsTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      return ItemsBuilder(
-        scroller: widget.scroller,
+    return Obx(
+      () => ItemsBuilder(
+        keyId: getKey(),
         counter: _states.length,
         isEmpty: _states.isEmpty,
         loading: pctrl.anyLoading,
@@ -71,8 +70,8 @@ class _FeedsTabState extends State<FeedsTab> {
         onRefresh: pctrl.refreshPost,
         onRetry: () => _load(retry: true),
         builder: (ctx, idx) => SyncFeedThreaded(_states[idx]),
-      );
-    });
+      ),
+    );
   }
 
   void _showError(String title) {

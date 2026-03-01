@@ -1,13 +1,13 @@
-import { HttpsError } from "firebase-functions/https";
 import { Hashtag, DailyCount } from "../models/stats";
 import ICachedService from "../services/cached-service";
-import { Kind, Path, Stats, Table } from "../types/enum";
-import { TBatch, TData } from "../types/type";
+import { Index, Kind, Path, Table } from "../types/enum";
+import { TData } from "../types/type";
 import { IMedia } from "../types/object";
 import { IProps } from "../types/def";
-import { Reaction } from "../models/actions";
+import { Feed } from "../models/caches";
 
 class FeedRepository extends ICachedService {
+    ///Main Funtions
     public get setPost() {
         return this.action$(Path.post, this._handler);
     }
@@ -16,61 +16,83 @@ class FeedRepository extends ICachedService {
         return this.action$(Path.reply, this._handler);
     }
 
-    public get setToggle() {
-        return this.ask$(async (auth, data) => {
-            const uid = auth?.uid;
-            const params: TData = data?.props;
-
-            if (!uid) throw new HttpsError("unauthenticated", "Login required");
-            if (!params) throw new HttpsError("invalid-argument", "Invalid data provided for toggling reaction.");
-
-            switch (params.name) {
-                case Stats.save:
-                    return this._toggSave({ ...params, uid });
-
-                case Stats.repost:
-                    return this._toggleRepost({ ...params, uid });
-
-                default:
-                    return this._toggleLike({ ...params, uid });
-            }
-        });
+    ///Sub Functions
+    public get setLikeInPost() {
+        return this.action$(Path.like, this._resolver(Kind.like));
     }
 
+    public get setLikeInReply() {
+        return this.action$(Path.sublike, this._resolver(Kind.like));
+    }
+
+    public get setRepostInPost() {
+        return this.action$(Path.repost, this._resolver(Kind.repost));
+    }
+
+    public get setRepostInReply() {
+        return this.action$(Path.subrepost, this._resolver(Kind.repost));
+    }
+
+    public get setSaveInPost() {
+        return this.action$(Path.save, this._resolver(Kind.save));
+    }
+
+    public get setSaveInReply() {
+        return this.action$(Path.subsave, this._resolver(Kind.save));
+    }
+
+    ///Helper Functions
+    private _resolver = (name: string): IProps => {
+        return {
+            onCreated: async (data, kind) => {
+                await this._toggle({ ...data, kind }, name);
+            },
+            onChanged: async (_before, _after) => {},
+            onCleared: async (data, kind) => {
+                await this._toggle({ ...data, kind }, name);
+            },
+        };
+    };
+
     private _handler: IProps = {
-        onCreated: async (data) => {
-            await this.submit$(async (run) => {
-                await Promise.all([this._hashtags(run, data), this._stats(run, data)]);
-                await run.commit();
-            });
+        onCreated: async (data, kind) => {
+            await Promise.allSettled([
+                this._hashtags(data?.hashtags ?? []),
+                this._stats({ ...data, kind }),
+                this._search({ ...data, kind }),
+            ]);
         },
-        onChanged: async (_before, _after) => {},
-        onCleared: async (data) => {
-            await this._media(data);
-            await this.submit$(async (run) => {
-                await this._stats(run, data, true);
-                await run.commit();
-            });
+        onChanged: async (before, after, kind) => {
+            await this._search({ ...after, oid: before.id, kind });
+        },
+        onCleared: async (data, kind) => {
+            await Promise.allSettled([
+                this._media(data?.media ?? []),
+                this._stats({ ...data, kind }),
+                this._search({ ...data, kind }),
+            ]);
         },
     };
 
-    private _stats = async (run: TBatch, data: TData, inactive = false) => {
-        if (!data) throw new HttpsError("not-found", "No data found in the post");
+    private _stats = async (data?: TData) => {
+        if (!data?.pid) return;
 
-        const id: string = data.pid;
-        if (id) {
-            const type: string = data.type;
-            const ref = this.col$(Table.post).doc(id);
-            if (type === Kind.quote) run.update(ref, { "stats.quotes": inactive ? this.sub$ : this.add$ });
-            else if (type === Kind.reply) run.update(ref, { "stats.replies": inactive ? this.sub$ : this.add$ });
-        }
+        const { pid, type } = new Feed(data).state;
+        const validTypes = ["quote", "reply"];
 
-        return;
+        if (!validTypes.includes(type)) return;
+
+        const ref = this.col$(Table.post).doc(pid);
+        const start = this.check$(data.kind);
+        const operation = start.d ? this.sub$ : this.add$;
+
+        await ref.update({
+            [`stats.${type}`]: operation,
+        });
     };
 
-    private _hashtags = async (run: TBatch, data: TData) => {
-        const hashtags: string[] = data?.hashtags ?? [];
-        if (!hashtags.length) throw new HttpsError("not-found", "No hashtags found in the post");
+    private _hashtags = async (hashtags?: string[]) => {
+        if (!hashtags?.length) return;
 
         for (const name of new Set(hashtags)) {
             /// Prepare references for hashtag and daily count documents
@@ -83,7 +105,7 @@ class FeedRepository extends ICachedService {
             const [res, sres, query] = await Promise.all([
                 ref.get(),
                 sref.get(),
-                col.orderBy(this.did$, "desc").where(this.did$, ">=", this.ago$).get(),
+                col.orderBy(this.did$, "desc").where(this.did$, ">=", this.ago$()).get(),
             ]);
 
             /// Extract data from documents
@@ -93,126 +115,49 @@ class FeedRepository extends ICachedService {
             // Calculate recent total and score
             let total = 0;
             query.forEach((doc) => {
-                total += doc.data()?.counts ?? 0;
+                total += doc.data()?.count ?? 0;
             });
 
             /// Calculate new score and update both documents
-            const scores: number = total * 3 + (tag?.counts ?? 0) * 0.2;
-            run.set(ref, new Hashtag({ ...tag, id, name, scores, counts: this.add$ }).state, { merge: true });
-            run.set(sref, new DailyCount({ ...daily, id: this.today$, counts: this.add$ }).state, { merge: true });
+            const score: number = total * 3 + (tag?.count ?? 0) * 0.2;
+            await Promise.all([
+                ref.set(new Hashtag({ ...tag, id, name, score, count: this.add$ }).state, { merge: true }),
+                sref.set(new DailyCount({ ...daily, id: this.today$, count: this.add$ }).state, { merge: true }),
+            ]);
         }
     };
 
-    private _media = async (data: TData) => {
-        const media: IMedia[] = data?.media ?? [];
-        if (!media) throw new HttpsError("not-found", "No media found in the post");
+    private _media = async (media?: IMedia[]) => {
+        if (!media?.length) return;
 
         media.forEach(async (value) => {
-            await this.clearElse$(value?.path);
-            await this.clearElse$(value?.others[1]);
+            await Promise.all([this.clearElse$(value?.path), this.clearElse$(value?.others[1])]);
         });
     };
 
-    private _toggleLike = (data: TData) => {
-        const { id, pid, uid, name } = data;
+    private _toggle = async (data: TData, name: string) => {
+        if (!data) return;
+
+        const { id, pid } = new Feed(data).state;
         const _ref = this.col$(Table.post);
+        const ref = pid ? _ref.doc(pid).collection(Table.reply).doc(id) : _ref.doc(id);
 
-        return this.execute$(async (run) => {
-            // Determine the reference path based on whether this is a reply or post
-            const postRef = pid ? _ref.doc(pid).collection(Table.reply).doc(id) : _ref.doc(id);
-            const reactionRef = postRef.collection(name).doc(uid);
-
-            // Verify post exists
-            const postSnapshot = await run.get(postRef);
-            if (!postSnapshot.exists) {
-                throw new HttpsError("not-found", "No post found for the given ID");
-            }
-
-            // Check if reaction already exists
-            const reactionSnapshot = await run.get(reactionRef);
-            if (reactionSnapshot.exists) {
-                // Remove reaction & decrement stats
-                run.delete(reactionRef);
-                run.update(postRef, { "stats.likes": this.sub$ });
-
-                return { liking: false };
-            } else {
-                // Add reaction & increment stats
-                const reaction = new Reaction({ id, tid: uid, type: Kind.like }).state;
-                run.set(reactionRef, reaction);
-                run.update(postRef, { "stats.likes": this.add$ });
-
-                return { liking: true };
-            }
-        });
+        const start = this.check$(data.kind);
+        await ref.update({ [`stats.${name}`]: start.d ? this.sub$ : this.add$ });
     };
 
-    private _toggleRepost = (data: TData) => {
-        const { id, pid, uid, name } = data;
-        const _ref = this.col$(Table.post);
+    private _search = async (data: TData) => {
+        if (!data) return;
 
-        return this.execute$(async (run) => {
-            // Determine the reference path based on whether this is a reply or post
-            const postRef = pid ? _ref.doc(pid).collection(Table.reply).doc(id) : _ref.doc(id);
-            const reactionRef = postRef.collection(name).doc(uid);
+        const indexName = Index.content;
+        const state = new Feed(data).state;
+        const setObject = this.find$.saveObject({ indexName, body: state });
+        const clearObject = (objectID: string) => this.find$.deleteObject({ indexName, objectID });
 
-            // Verify post exists
-            const postSnapshot = await run.get(postRef);
-            if (!postSnapshot.exists) {
-                throw new HttpsError("not-found", "No post found for the given ID");
-            }
-
-            // Check if reaction already exists
-            const reactionSnapshot = await run.get(reactionRef);
-            if (reactionSnapshot.exists) {
-                // Remove reaction & decrement stats
-                run.delete(reactionRef);
-                run.update(postRef, { "stats.reposts": this.sub$ });
-
-                return { reposting: false };
-            } else {
-                // Add reaction & increment stats
-                const reaction = new Reaction({ id, tid: uid, type: Kind.repost }).state;
-                run.set(reactionRef, reaction);
-                run.update(postRef, { "stats.reposts": this.add$ });
-
-                return { reposting: true };
-            }
-        });
-    };
-
-    private _toggSave = (data: TData) => {
-        const { id, pid, uid, name } = data;
-        const _ref = this.col$(Table.post);
-
-        return this.execute$(async (run) => {
-            // Determine the reference path based on whether this is a reply or post
-            const postRef = pid ? _ref.doc(pid).collection(Table.reply).doc(id) : _ref.doc(id);
-            const reactionRef = postRef.collection(name).doc(uid);
-
-            // Verify post exists
-            const postSnapshot = await run.get(postRef);
-            if (!postSnapshot.exists) {
-                throw new HttpsError("not-found", "No post found for the given ID");
-            }
-
-            // Check if reaction already exists
-            const reactionSnapshot = await run.get(reactionRef);
-            if (reactionSnapshot.exists) {
-                // Remove reaction & decrement stats
-                run.delete(reactionRef);
-                run.update(postRef, { "stats.saves": this.sub$ });
-
-                return { saving: true };
-            } else {
-                // Add reaction & increment stats
-                const reaction = new Reaction({ id, tid: uid, type: Kind.save }).state;
-                run.set(reactionRef, reaction);
-                run.update(postRef, { "stats.saves": this.add$ });
-
-                return { saving: true };
-            }
-        });
+        const start = this.check$(data.kind);
+        if (start.u) await Promise.all([clearObject(data.oid), setObject]);
+        else if (start.d) await clearObject(state.objectID);
+        else await setObject;
     };
 }
 

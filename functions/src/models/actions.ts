@@ -1,61 +1,32 @@
-import { Timestamp } from "firebase-admin/firestore";
 import { IModel } from "../types/def";
 import { Kind } from "../types/enum";
 import { TData } from "../types/type";
 import { IMention, IReaction } from "../types/object";
 
-class Reaction implements IModel<IReaction> {
-    private _data: IReaction;
-
-    constructor(data: TData) {
-        this._data = this.transform$(data);
-    }
-
-    public get state() {
-        return this._data;
-    }
-
-    public set payload(data: TData) {
-        this._data = this.transform$(data);
-    }
-
-    protected transform$ = (data: TData): IReaction => {
+class Reaction extends IModel<IReaction, TData> {
+    protected transform$(data: TData): IReaction {
         return {
-            id: data.id ?? "",
+            ...this.key$(data),
             tid: data.tid ?? "",
-            type: data.type ?? Kind.following,
+            type: data.type ?? Kind.like,
             removed: data.removed ?? false,
-            created_at: Timestamp.now(),
+            created_at: this.time$,
         };
-    };
+    }
 }
 
-class Mention implements IModel<IMention> {
-    private _data: IMention;
-
-    constructor(data: TData) {
-        this._data = this.transform$(data);
-    }
-
-    public get state() {
-        return this._data;
-    }
-
-    public set payload(data: TData) {
-        this._data = this.transform$(data);
-    }
-
-    protected transform$ = (data: TData): IMention => {
+class Mention extends IModel<IMention, TData> {
+    protected transform$(data: TData): IMention {
         return {
-            id: data.id ?? "",
+            ...this.key$(data),
             url: data.url ?? "",
             name: data.name ?? "",
             uname: data.uname ?? "",
-            updated_at: Timestamp.now(),
+            updated_at: this.time$,
             verified: data.verified ?? false,
-            created_at: data.created_at ?? Timestamp.now(),
+            created_at: data.created_at ?? this.time$,
         };
-    };
+    }
 }
 
 export { Reaction, Mention };

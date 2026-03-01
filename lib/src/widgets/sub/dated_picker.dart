@@ -37,7 +37,7 @@ class DatedPicker extends StatelessWidget {
       decoration: InputDecoration(
         labelText: lable ?? toCapitalize(_name),
         prefixIcon: icon != null
-            ? Icon(icon, size: 18, color: context.hintColor)
+            ? Icon(icon, size: 18, color: context.hint)
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

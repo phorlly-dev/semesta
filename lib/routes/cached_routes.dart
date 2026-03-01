@@ -91,4 +91,5 @@ abstract mixin class IPostRoutes {
   RouteNode get change;
   RouteNode get posts;
   RouteNode get create;
+  RouteNode get find;
 }

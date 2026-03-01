@@ -18,10 +18,10 @@ class FooterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final has =
-        _actions.reposts > 0 ||
-        _actions.quotes > 0 ||
-        _actions.favorites > 0 ||
-        _actions.bookmarks > 0;
+        _actions.repost > 0 ||
+        _actions.quote > 0 ||
+        _actions.favorite > 0 ||
+        _actions.bookmark > 0;
     final padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
 
     return DirectionY(
@@ -36,15 +36,15 @@ class FooterSection extends StatelessWidget {
                 children: [
                   Text(
                     '${created?.format('h:mm a · dd MMMM yyyy')}',
-                    style: TextStyle(color: context.outlineColor),
+                    style: TextStyle(color: context.outline),
                   ),
 
-                  if (_actions.views > 0) ...[
-                    Text('·', style: TextStyle(color: context.outlineColor)),
+                  if (_actions.view > 0) ...[
+                    Text('·', style: TextStyle(color: context.outline)),
 
                     AnimatedCount(
-                      _actions.views,
-                      kind: FeedKind.views,
+                      _actions.view,
+                      kind: FeedKind.view,
                       detailed: true,
                     ),
                   ],
@@ -57,25 +57,25 @@ class FooterSection extends StatelessWidget {
                   spacing: 12,
                   padding: padding,
                   children: [
-                    if (_actions.reposts > 0)
+                    if (_actions.repost > 0)
                       AnimatedCount(
-                        _actions.reposts,
-                        kind: FeedKind.reposts,
+                        _actions.repost,
+                        kind: FeedKind.repost,
                         onTap: () {},
                       ),
 
-                    if (_actions.quotes > 0)
+                    if (_actions.quote > 0)
                       AnimatedCount(
-                        _actions.quotes,
-                        kind: FeedKind.quotes,
+                        _actions.quote,
+                        kind: FeedKind.quote,
                         onTap: () {},
                       ),
 
-                    if (_actions.favorites > 0)
-                      AnimatedCount(_actions.favorites, kind: FeedKind.likes),
+                    if (_actions.favorite > 0)
+                      AnimatedCount(_actions.favorite, kind: FeedKind.like),
 
-                    if (_actions.bookmarks > 0)
-                      AnimatedCount(_actions.bookmarks, kind: FeedKind.saves),
+                    if (_actions.bookmark > 0)
+                      AnimatedCount(_actions.bookmark, kind: FeedKind.save),
                   ],
                 ),
 

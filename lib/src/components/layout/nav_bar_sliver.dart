@@ -42,7 +42,7 @@ class AppNavBarSliver extends StatelessWidget implements PreferredSizeWidget {
       toolbarHeight: toolbar,
       surfaceTintColor: Colors.transparent,
       actionsPadding: EdgeInsets.only(right: 6),
-      backgroundColor: background ?? context.defaultColor,
+      backgroundColor: background ?? context.scaffold,
     );
   }
 

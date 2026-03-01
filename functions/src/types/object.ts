@@ -1,15 +1,16 @@
 import { Kind } from "./enum";
-import { IBase, Timestamp } from "./def";
+import { IBase } from "./def";
+import { TValue } from "./type";
 
 interface IHashtag extends IBase {
-    counts: number;
-    scores: number;
+    count: number;
+    score: number;
     banned: boolean;
-    last_used_at: Timestamp;
+    last_used_at: TValue;
 }
 
 interface ICount extends IBase {
-    counts: number;
+    count: number;
 }
 
 interface IReaction extends IBase {
@@ -24,6 +25,21 @@ interface IMention extends IBase {
     verified: boolean;
 }
 
+interface IStats {
+    like: number;
+    view: number;
+    reply: number;
+    repost: number;
+    quote: number;
+    save: number;
+    share: number;
+}
+
+interface IFollow {
+    i: number;
+    u: number;
+}
+
 interface IMedia {
     url: string;
     path: string;
@@ -31,4 +47,36 @@ interface IMedia {
     others: string[];
 }
 
-export { IHashtag, ICount, IReaction, IMedia, IMention, Timestamp };
+interface IUser extends IBase {
+    gender: string;
+    email: string;
+    uname: string;
+    bio: string;
+    website: string;
+    location: string;
+    objectID: string;
+    media: IMedia;
+    follows: IFollow;
+    birthdate: TValue;
+    edited: boolean;
+    removed: boolean;
+    verified: boolean;
+}
+
+interface IFeed extends IBase {
+    uid: string;
+    title: string;
+    location: string;
+    media: IMedia[];
+    stats: IStats;
+    type: string;
+    pid: string;
+    objectID: string;
+    visible: string;
+    edited: boolean;
+    removed: boolean;
+    hashtags: string[];
+    mentions: string[];
+}
+
+export { IHashtag, ICount, IReaction, IMedia, IStats, IMention, IFollow, IUser, IFeed };

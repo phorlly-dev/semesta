@@ -11,7 +11,7 @@ import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 class PostController extends IFeedController with ICachedHelper {
   void addRepostToTabs(String key, Feed feed) async {
     final state = stateFor(key);
-    final rowId = feed.toId(kind: FeedKind.reposts, puid: currentUid);
+    final rowId = feed.toId(kind: FeedKind.repost, puid: currentUid);
     if (state.any((e) => e.currentId == rowId)) return;
 
     final post = await loadFeed(feed.id);
@@ -29,10 +29,10 @@ class PostController extends IFeedController with ICachedHelper {
     state.refresh(); // notify RxList
   }
 
-  void invalidate(String key) {
-    stateFor(key).clear(); // same RxList instance => Obx rebuild
-    metaFor(key).dirty = true; // next switch triggers refill
-  }
+  // void invalidate(String key) {
+  //   stateFor(key).clear(); // same RxList instance => Obx rebuild
+  //   metaFor(key).dirty = true; // next switch triggers refill
+  // }
 
   AsWait save(Feed model, [List<AssetEntity> files = const []]) {
     return handleAsync(() async {

@@ -40,7 +40,7 @@ class OptionButton extends StatelessWidget {
     return ListTile(
       contentPadding: padding,
       leading: iconWidget,
-      title: Text(_label, style: style ?? context.texts.bodyLarge),
+      title: Text(_label, style: style ?? context.bl),
       trailing: status,
       onTap: onTap != null
           ? () {

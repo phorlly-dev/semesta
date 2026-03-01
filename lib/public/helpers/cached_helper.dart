@@ -51,7 +51,7 @@ abstract mixin class ICachedHelper {
         ctrl.metaFor(kp).dirty = true;
         ctrl.metaFor(kc).dirty = true;
 
-        final rid = post.toId(kind: FeedKind.quotes);
+        final rid = post.toId(kind: FeedKind.quote);
         ctrl.clearFor(kh, rid);
         ctrl.clearFor(kp, rid);
         ctrl.clearFor(kc, rid);
@@ -61,7 +61,7 @@ abstract mixin class ICachedHelper {
         ctrl.metaFor(kh).dirty = true;
         ctrl.metaFor(kc).dirty = true;
 
-        final rid = post.toId(puid: uid, kind: FeedKind.replies);
+        final rid = post.toId(puid: uid, kind: FeedKind.reply);
         ctrl.clearFor(kh, rid);
         ctrl.clearFor(kc, rid);
         break;

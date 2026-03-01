@@ -48,10 +48,7 @@ class DisplayParent extends StatelessWidget {
       spacing: 6,
       padding: const EdgeInsets.only(bottom: 4),
       children: [
-        Text(
-          message,
-          style: TextStyle(color: context.secondaryColor, fontSize: 16),
-        ),
+        Text(message, style: TextStyle(color: context.secondary, fontSize: 16)),
 
         if (commented)
           Username(
@@ -68,7 +65,7 @@ class DisplayParent extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: color ?? context.secondaryColor,
+                color: color ?? context.secondary,
               ),
             ),
           ),

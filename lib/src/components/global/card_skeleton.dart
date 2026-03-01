@@ -8,7 +8,7 @@ class CardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.dividerColor.withValues(alpha: .15);
+    final color = context.divider.withValues(alpha: .15);
     return DirectionY(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       spacing: 12,

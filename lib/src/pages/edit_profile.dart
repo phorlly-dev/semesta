@@ -12,7 +12,7 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/layout/_page.dart';
-import 'package:semesta/src/components/layout/nav_bar.dart';
+import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/components/user/profile_editable_header.dart';
 import 'package:semesta/src/widgets/main/data_form.dart';
@@ -90,27 +90,32 @@ class _EditProfilePageState extends State<EditProfilePage> {
           return Overlapping(
             loading: loading,
             child: PageLayout(
-              header: AppNavBar(
-                middle: Text("Edit profile"),
-                end: TextButton(
-                  onPressed: has
-                      ? () => _submit(data, avatarFile, coverFile)
-                      : null,
-                  style: TextButton.styleFrom(
-                    minimumSize: Size(16, 8),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  ),
-                  child: Text(
-                    loading ? 'Saving...' : 'Save',
-                    style: TextStyle(
-                      color: has ? context.primaryColor : context.dividerColor,
-                    ),
-                  ),
-                ),
-              ),
               content: CustomScrollView(
                 slivers: [
+                  AppNavBarSliver(
+                    pinned: true,
+                    middle: Text("Edit profile"),
+                    end: TextButton(
+                      onPressed: has
+                          ? () => _submit(data, avatarFile, coverFile)
+                          : null,
+                      style: TextButton.styleFrom(
+                        minimumSize: Size(16, 8),
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                      ),
+                      child: Text(
+                        loading ? 'Saving...' : 'Save',
+                        style: TextStyle(
+                          color: has ? context.primary : context.divider,
+                        ),
+                      ),
+                    ),
+                  ),
+
                   ProfileEditableHeader(
                     as,
                     cs,

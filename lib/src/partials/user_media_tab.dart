@@ -12,10 +12,11 @@ class UserMediaTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final key = getKey(id: _uid, screen: Screen.media);
     return CachedTab(
       isGrid: true,
       controller: pctrl,
-      cache: pctrl.stateFor(getKey(id: _uid, screen: Screen.media)),
+      cache: pctrl.stateFor(key),
       message: "There's no media yet.",
       onInit: () => pctrl.loadUserMedia(_uid),
       onMore: () => pctrl.loadUserMedia(_uid, QueryMode.next),
@@ -25,9 +26,7 @@ class UserMediaTab extends StatelessWidget {
         return ImagedRender(
           post.media[0],
           size: 32,
-          onTap: () async {
-            await context.openPreview(routes.media, post.id, 0);
-          },
+          onTap: () => context.openPreview(routes.media, post.id, 0),
         );
       },
     );

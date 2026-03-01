@@ -14,6 +14,7 @@ import 'package:semesta/src/pages/commnet_post.dart';
 import 'package:semesta/src/pages/create_post.dart';
 import 'package:semesta/src/pages/edit_post.dart';
 import 'package:semesta/src/pages/edit_profile.dart';
+import 'package:semesta/src/pages/find_content.dart';
 import 'package:semesta/src/pages/user_follow.dart';
 import 'package:semesta/src/pages/image_preview.dart';
 import 'package:semesta/src/pages/liked_posts.dart';
@@ -181,6 +182,10 @@ class AppRouter extends Routes {
           style: TransitionStyle.bottomToTop,
           child: EditProfilePage(state.pathOrQuery('id')),
         ),
+      ),
+      route(
+        find,
+        pageBuilder: (_, state) => TransitionPage(child: FindContentPage()),
       ),
     ],
     extraCodec: const JsonCodec(),

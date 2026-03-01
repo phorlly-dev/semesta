@@ -24,13 +24,14 @@ class StatusView with ChangeNotifier {
   final Author author;
   final bool authed;
   bool iFollow;
-  final bool theyFollow;
+  final bool uFollow;
+  Follow get follows => author.follows;
 
   StatusView(
     this.author, {
     this.authed = false,
     this.iFollow = false,
-    this.theyFollow = false,
+    this.uFollow = false,
   });
 
   StatusView copyWith({
@@ -38,24 +39,23 @@ class StatusView with ChangeNotifier {
     Author? actor,
     bool? authed,
     bool? iFollow,
-    bool? theyFollow,
+    bool? uFollow,
   }) => StatusView(
     author ?? this.author,
     authed: authed ?? this.authed,
     iFollow: iFollow ?? this.iFollow,
-    theyFollow: theyFollow ?? this.theyFollow,
+    uFollow: uFollow ?? this.uFollow,
   );
 
   void toggle() {
-    int v = author.following;
+    int v = follows.i;
     iFollow = !iFollow;
-    author.copyWith(following: iFollow ? v++ : v--);
+    author.copyWith(follows: follows.copyWith(i: iFollow ? v++ : v--));
     notifyListeners();
   }
 }
 
 class ActionsView with ChangeNotifier {
-  final String pid;
   final Feed feed;
   final ActionTarget target;
 
@@ -63,18 +63,18 @@ class ActionsView with ChangeNotifier {
   bool favorited;
   bool bookmarked;
 
-  int get views => stats.views;
-  int get quotes => stats.quotes;
-  int get shares => stats.shares;
-  int get favorites => stats.likes;
-  int get bookmarks => stats.saves;
-  int get reposts => stats.reposts;
-  int get comments => stats.replies;
+  int get view => stats.view;
+  int get quote => stats.quote;
+  int get share => stats.share;
+  int get favorite => stats.like;
+  int get bookmark => stats.save;
+  int get repost => stats.repost;
+  int get comment => stats.reply;
+  String get pid => feed.id;
 
   ActionsView(
     this.feed,
     this.target, {
-    this.pid = '',
     this.reposted = false,
     this.favorited = false,
     this.bookmarked = false,
@@ -83,23 +83,23 @@ class ActionsView with ChangeNotifier {
   StatsCount get stats => feed.stats;
 
   void toggleBookmark() {
-    int v = stats.saves;
+    int v = stats.save;
     bookmarked = !bookmarked;
-    stats.copyWith(saves: bookmarked ? v++ : v--);
+    stats.copyWith(save: bookmarked ? v++ : v--);
     notifyListeners();
   }
 
   void toggleFavorite() {
-    int v = stats.likes;
+    int v = stats.like;
     favorited = !favorited;
-    stats.copyWith(likes: favorited ? v++ : v--);
+    stats.copyWith(like: favorited ? v++ : v--);
     notifyListeners();
   }
 
   void toggleRepost() {
-    int v = stats.reposts;
+    int v = stats.repost;
     reposted = !reposted;
-    stats.copyWith(reposts: reposted ? v++ : v--);
+    stats.copyWith(repost: reposted ? v++ : v--);
     notifyListeners();
   }
 }

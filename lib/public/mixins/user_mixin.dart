@@ -8,7 +8,7 @@ import 'package:semesta/app/repositories/repository.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 mixin UserMixin on IRepository<Author> {
-  final Map<String, List<Reaction>> _followCache = {};
+  final Mapper<List<Reaction>> _followCache = {};
   String _key(String uid, int limit, bool i) {
     return '$uid-$limit-${i ? following : followers}';
   }
@@ -17,9 +17,13 @@ mixin UserMixin on IRepository<Author> {
     _followCache.removeWhere((key, _) => key.startsWith('$uid-'));
   }
 
-  Sync<bool> follow$(String me, String them, [bool i = true]) => i
-      ? has$('$users/$me/$following/$them')
-      : has$('$users/$them/$following/$me');
+  Sync<bool> follow$(String iid, String uid, [bool i = true]) {
+    if (iid.isEmpty) throw StateError('Current ID: $iid cannot be empty');
+
+    return i
+        ? has$('$users/$iid/$following/$uid')
+        : has$('$users/$uid/$following/$iid');
+  }
 
   Waits<Reaction> getFollows(
     String uid, {
@@ -44,8 +48,6 @@ mixin UserMixin on IRepository<Author> {
     String key = keyId,
   }) async {
     final text = input.toLowerCase();
-    final docId = FieldPath.documentId;
-
     Query<AsMap> res = collection(mentions).limit(limit);
     res = input.isEmpty
         ? res.orderBy(docId).where(key, whereIn: keys)

@@ -28,7 +28,7 @@ class UserFollowPage extends StatelessWidget {
                 end: IconButton(
                   onPressed: () {},
                   icon: Icon(Icons.person_add_alt_1_outlined),
-                  color: context.outlineColor,
+                  color: context.outline,
                 ),
                 toolbar: visible ? kToolbarHeight : 0,
               ),

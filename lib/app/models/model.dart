@@ -38,8 +38,8 @@ abstract class IModel<T extends IModel<T>> extends Equatable {
   //Set data to db
   AsMap get general => {
     'id': id,
-    'created_at': toEpoch(createdAt),
-    'updated_at': toEpoch(updatedAt),
+    'created_at': createdAt ?? serverTime,
+    'updated_at': updatedAt ?? serverTime,
   };
 
   /// Convert to JSON string
@@ -56,8 +56,6 @@ abstract class IModel<T extends IModel<T>> extends Equatable {
 
   /// Convert DateTime or Firestore Timestamp → Firestore Timestamp
   static Timestamp? toTimestamp(dynamic value) {
-    if (value == null) return null;
-
     if (value is Timestamp) return value;
     if (value is DateTime) return Timestamp.fromDate(value);
     if (value is int) return Timestamp.fromMillisecondsSinceEpoch(value);
@@ -74,7 +72,7 @@ abstract class IModel<T extends IModel<T>> extends Equatable {
     if (value is Timestamp) return value.millisecondsSinceEpoch;
     if (value is DateTime) return value.millisecondsSinceEpoch;
 
-    return now.millisecondsSinceEpoch;
+    return time.millisecondsSinceEpoch;
   }
 
   /// Convert DateTime or Timestamp to ISO-8601 string (for readable JSON)

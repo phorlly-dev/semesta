@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/controller_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
+import 'package:semesta/public/helpers/utils_helper.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/components/layout/drawer.dart';
 
@@ -19,7 +20,9 @@ class AppLayout extends StatelessWidget {
       final user = pctrl.currentUser;
       final visible = dctrl.visible.value;
       final curIdx = dctrl.index.value;
-      final curScroller = dctrl.controllers[curIdx];
+
+      final kf = getKey(id: pctrl.currentUid, screen: Screen.following);
+      final key = curIdx == 0 ? getKey() : kf;
 
       return PageLayout(
         menu: AppDrawer(user),
@@ -31,24 +34,26 @@ class AppLayout extends StatelessWidget {
               ? BottomNavigationBar(
                   elevation: 6,
                   currentIndex: index,
-                  selectedItemColor: context.primaryColor,
-                  backgroundColor: context.navigatColor ?? context.defaultColor,
+                  selectedItemColor: context.primary,
+                  backgroundColor: context.navigate ?? context.scaffold,
                   unselectedItemColor: context.iconColor?.withValues(alpha: .6),
                   onTap: (idx) async {
-                    if (curScroller.hasClients && idx == index) {
-                      dctrl.jump();
+                    if (idx == index) {
+                      dctrl.letsgo(key);
 
                       switch (idx) {
                         case 0:
                           break;
                         default:
-                          if (!pctrl.anyLoading) {
-                            if (curIdx == 0) {
-                              await pctrl.refreshPost();
-                            } else {
-                              await pctrl.refreshFollowing();
-                            }
+                          if (pctrl.anyLoading) return;
+
+                          if (curIdx == 0) {
+                            await pctrl.refreshPost();
+                          } else {
+                            await pctrl.refreshFollowing();
                           }
+
+                          break;
                       }
                     }
 

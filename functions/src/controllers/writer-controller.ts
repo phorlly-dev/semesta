@@ -7,12 +7,12 @@ class WriterController {
         this._repo = new WriterRepository();
     }
 
-    public onFollow() {
-        return this._repo.setFollow;
-    }
-
     public onUser() {
         return this._repo.setUser;
+    }
+
+    public onFollow() {
+        return this._repo.setFollow;
     }
 }
 

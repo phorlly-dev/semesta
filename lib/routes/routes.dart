@@ -107,4 +107,7 @@ class Routes extends ICachedRoutes
 
   @override
   RouteNode get repost => posts.child('repost', 'repost');
+
+  @override
+  RouteNode get find => cached(() => const RouteNode('/search', 'search'));
 }

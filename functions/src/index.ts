@@ -8,12 +8,20 @@ const author = new WriterController();
 const feed = new FeedController();
 
 ///Define variables to export
-const onFollow = author.onFollow();
 const onUser = author.onUser();
+const onFollow = author.onFollow();
 
 const onPost = feed.onPost();
 const onReply = feed.onReply();
-const onToggle = feed.onToggle();
 
-///Export mothods to be used as cloud functions
-export { onFollow, onUser, onPost, onReply, onToggle };
+const onLike = feed.onLike();
+const onSublike = feed.onSublike();
+
+const onRepost = feed.onRepost();
+const onSubrepost = feed.onSubrepost();
+
+const onSave = feed.onSave();
+const onSubsave = feed.onSubsave();
+
+// Export mothods to be used as cloud functions
+export { onFollow, onUser, onPost, onReply, onSave, onSubsave, onLike, onSublike, onRepost, onSubrepost };

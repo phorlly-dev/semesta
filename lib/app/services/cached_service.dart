@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
+import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:croppy/croppy.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +63,12 @@ abstract mixin class ICachedService {
     if (items.isEmpty) return 'unknown';
     return items[rand.nextInt(items.length)];
   }
+
+  HitsSearcher searcher(String indexName) => HitsSearcher(
+    applicationID: 'ZI4P5X10V8',
+    apiKey: '7efa52f835c19b7f73271a1ff7fa5bcd',
+    indexName: indexName,
+  );
 
   Waits<LocationSuggestion> fetchPlaces(String input) async {
     _cancelToken?.cancel();
