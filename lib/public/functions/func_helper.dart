@@ -69,14 +69,15 @@ List<T> getSelected<T>(AsList values, Ask<AsMap> data, Defo<AsMap, T> from) {
 }
 
 List<T> getMore<T>(Ask<AsMap> data, Defo<AsMap, T> from) {
-  return handler(() {
-    return data.docs.isNotEmpty
-        ? data.docs.map<T>((e) => from(e.data())).toList()
-        : const [];
-  }, message: 'Something when wrong');
+  if (data.docs.isEmpty) return const [];
+
+  return handler(
+    () => data.docs.map<T>((e) => from(e.data())).toList(),
+    message: 'Something when wrong',
+  );
 }
 
-T getOne<T>(dynamic value, Defo<AsMap, T> from) {
+T getOne<T>(Doc<AsMap> value, Defo<AsMap, T> from) {
   return from(value.data() ?? const {});
 }
 

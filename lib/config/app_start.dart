@@ -8,17 +8,15 @@ class AppStart extends StatelessWidget {
   const AppStart({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      lazy: false,
-      create: (_) => ThemeManager(),
-      child: ScreenUtilInit(
-        designSize: const Size(360, 800),
-        minTextAdapt: true,
-        splitScreenMode: true,
-        ensureScreenSize: true,
-        builder: (context, child) => const Startup(),
-      ),
-    );
-  }
+  Widget build(BuildContext _) => ChangeNotifierProvider(
+    lazy: false,
+    create: (_) => ThemeManager(),
+    child: ScreenUtilInit(
+      designSize: const Size(360, 800),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      ensureScreenSize: true,
+      builder: (_, child) => const Startup(),
+    ),
+  );
 }

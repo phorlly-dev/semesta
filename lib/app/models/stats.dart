@@ -85,16 +85,3 @@ class DailyCount {
     'created_at': createdAt ?? serverTime,
   };
 }
-
-class Follow {
-  final int i, u;
-  const Follow({this.i = 0, this.u = 0});
-
-  factory Follow.fromState(AsMap map) {
-    return Follow(i: map.asInt('i'), u: map.asInt('u'));
-  }
-
-  Follow copyWith({int? i, int? u}) => Follow(i: i ?? this.i, u: u ?? this.u);
-
-  AsMap toPayload() => {'i': i, 'u': u};
-}

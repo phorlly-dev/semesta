@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
-import 'package:semesta/src/widgets/sub/block_overlay.dart';
+import 'package:semesta/src/widgets/extra/block_overlay.dart';
 
 class Overlapping extends StatelessWidget {
   final bool loading;

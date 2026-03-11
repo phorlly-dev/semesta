@@ -6,8 +6,8 @@ import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/routes/router.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/widgets/main/custom_image.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -31,30 +31,28 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return PageLayout(
-      content: AnimatedOpacity(
-        opacity: 1.0,
-        duration: Duration(milliseconds: 600),
-        child: DirectionY(
-          spacing: 16,
-          alignment: Alignment.center,
-          mainAlignment: MainAxisAlignment.center,
-          crossAlignment: CrossAxisAlignment.center,
-          children: [
-            CustomImage(
-              MediaSource.asset('logo.png'.toAsset(true)),
-              height: 120.h,
-            ),
+  Widget build(BuildContext _) => PageLayout(
+    content: AnimatedOpacity(
+      opacity: 1.0,
+      duration: Duration(milliseconds: 600),
+      child: DirectionY(
+        spacing: 16,
+        alignment: Alignment.center,
+        mainAlignment: MainAxisAlignment.center,
+        crossAlignment: CrossAxisAlignment.center,
+        children: [
+          CustomImage(
+            MediaSource.asset('logo.png'.toAsset(true)),
+            height: 120.h,
+          ),
 
-            Text(
-              'Semesta'.toUpperCase(),
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const AnimatedLoader(cupertino: true),
-          ],
-        ),
+          Text(
+            'Semesta'.toUpperCase(),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+          const AnimatedLoader(cupertino: true),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

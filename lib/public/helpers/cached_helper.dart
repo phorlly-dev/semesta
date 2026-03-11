@@ -1,4 +1,3 @@
-import 'package:semesta/app/controllers/post_controller.dart';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/media.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
@@ -40,59 +39,59 @@ abstract mixin class ICachedHelper {
     );
   }
 
-  void clearCached(Feed post, String uid, PostController ctrl) {
+  void clearCached(Feed post, String uid) {
     final kh = getKey();
     final kp = getKey(id: uid, screen: Screen.post);
     final kc = getKey(id: uid, screen: Screen.comment);
 
     switch (post.type) {
       case Create.quote:
-        ctrl.metaFor(kh).dirty = true;
-        ctrl.metaFor(kp).dirty = true;
-        ctrl.metaFor(kc).dirty = true;
+        pctrl.metaFor(kh).dirty = true;
+        pctrl.metaFor(kp).dirty = true;
+        pctrl.metaFor(kc).dirty = true;
 
         final rid = post.toId(kind: FeedKind.quote);
-        ctrl.clearFor(kh, rid);
-        ctrl.clearFor(kp, rid);
-        ctrl.clearFor(kc, rid);
+        pctrl.clearFor(kh, rid);
+        pctrl.clearFor(kp, rid);
+        pctrl.clearFor(kc, rid);
         break;
 
       case Create.reply:
-        ctrl.metaFor(kh).dirty = true;
-        ctrl.metaFor(kc).dirty = true;
+        pctrl.metaFor(kh).dirty = true;
+        pctrl.metaFor(kc).dirty = true;
 
         final rid = post.toId(puid: uid, kind: FeedKind.reply);
-        ctrl.clearFor(kh, rid);
-        ctrl.clearFor(kc, rid);
+        pctrl.clearFor(kh, rid);
+        pctrl.clearFor(kc, rid);
         break;
 
       default:
-        ctrl.metaFor(kh).dirty = true;
-        ctrl.metaFor(kp).dirty = true;
-        ctrl.metaFor(kc).dirty = true;
+        pctrl.metaFor(kh).dirty = true;
+        pctrl.metaFor(kp).dirty = true;
+        pctrl.metaFor(kc).dirty = true;
 
         final rid = post.toId();
-        ctrl.clearFor(kh, rid);
-        ctrl.clearFor(kp, rid);
-        ctrl.clearFor(kc, rid);
+        pctrl.clearFor(kh, rid);
+        pctrl.clearFor(kp, rid);
+        pctrl.clearFor(kc, rid);
     }
   }
 
-  void editCached(Feed post, String uid, PostController ctrl) {
+  void editCached(Feed post, String uid) {
     final kh = getKey();
     final kp = getKey(id: uid, screen: Screen.post);
     final kc = getKey(id: uid, screen: Screen.comment);
 
     switch (post.type) {
       case Create.reply:
-        ctrl.metaFor(kh).dirty = true;
-        ctrl.metaFor(kc).dirty = true;
+        pctrl.metaFor(kh).dirty = true;
+        pctrl.metaFor(kc).dirty = true;
         break;
 
       default:
-        ctrl.metaFor(kh).dirty = true;
-        ctrl.metaFor(kp).dirty = true;
-        ctrl.metaFor(kc).dirty = true;
+        pctrl.metaFor(kh).dirty = true;
+        pctrl.metaFor(kp).dirty = true;
+        pctrl.metaFor(kc).dirty = true;
     }
   }
 }

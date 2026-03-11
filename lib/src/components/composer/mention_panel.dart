@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/app/models/mention.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/extensions/controller_extension.dart';
-import 'package:semesta/public/extensions/model_extension.dart';
-import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
-import 'package:semesta/src/widgets/sub/animated_avatar.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/components/layout/sameple_header.dart';
+import 'package:semesta/src/widgets/extra/animated_avatar.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class MentiionPanel extends StatelessWidget {
   final String value;
@@ -64,50 +63,38 @@ class MentiionPanel extends StatelessWidget {
                         vertical: 12,
                       ),
                       children: [
-                        StreamBuilder(
-                          stream: actrl.status$(item.id),
-                          builder: (_, snapshot) {
-                            if (!snapshot.hasData) {
-                              return const SizedBox.shrink();
-                            }
+                        FollowBuilder(item.id, (_, _, status) {
+                          final label = status.banner;
+                          if (label.isEmpty) return const SizedBox.shrink();
 
-                            final state = snapshot.data!;
-                            final label = state.followBanner;
-
-                            return label.isNotEmpty
-                                ? FollowBanner(title: label, start: 20)
-                                : const SizedBox.shrink();
-                          },
-                        ),
+                          return FollowBanner(title: label, start: 32);
+                        }),
                         const SizedBox(height: 2),
 
-                        DirectionX(
+                        SamepleHeader(
+                          spacing: 24,
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          leading: AnimatedAvatar(
+                            padding: EdgeInsets.only(top: 6),
+                            MediaSource.network(item.url),
+                          ),
                           children: [
-                            AnimatedAvatar(MediaSource.network(item.url)),
-                            const SizedBox(width: 12),
+                            DirectionX(
+                              children: [
+                                DisplayName(item.name),
 
-                            Expanded(
-                              child: DirectionY(
-                                children: [
-                                  DirectionX(
-                                    children: [
-                                      DisplayName(item.name),
-
-                                      if (item.verified) ...[
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          Icons.verified,
-                                          size: 14,
-                                          color: context.primary,
-                                        ),
-                                      ],
-                                    ],
+                                if (item.verified) ...[
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.verified,
+                                    size: 14,
+                                    color: context.primary,
                                   ),
-
-                                  Username(item.uname),
                                 ],
-                              ),
+                              ],
                             ),
+
+                            Username(item.uname),
                           ],
                         ),
                       ],

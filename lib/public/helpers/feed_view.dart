@@ -1,7 +1,6 @@
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/reaction.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
-import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 
 enum FeedKind {
@@ -28,7 +27,6 @@ class FeedView implements HasAttributes {
 
   FeedView(
     this.feed, {
-    this.created,
     this.uid = '',
     this.rid = '',
     this.action,
@@ -36,7 +34,7 @@ class FeedView implements HasAttributes {
   }) : assert(feed.id.isNotEmpty, 'Feed View created with empty ${feed.id}');
 
   @override
-  final DateTime? created;
+  DateTime? get created => action?.createdAt ?? feed.createdAt;
 
   @override
   String get currentId => rid;
@@ -50,14 +48,12 @@ class FeedView implements HasAttributes {
     String? rid,
     FeedKind? kind,
     Reaction? action,
-    DateTime? created,
   }) => FeedView(
     feed ?? this.feed,
     uid: uid ?? this.uid,
     rid: rid ?? this.rid,
     kind: kind ?? this.kind,
     action: action ?? this.action,
-    created: created ?? this.created,
   );
 
   factory FeedView.fromState(
@@ -68,22 +64,8 @@ class FeedView implements HasAttributes {
   }) => FeedView(
     payload,
     action: action,
-    rid: payload.toId(puid: uid ?? payload.uid, kind: action?.type ?? kind),
-    uid: uid ?? action?.tid ?? payload.uid,
     kind: action?.type ?? kind,
-    created: action?.createdAt ?? payload.createdAt,
+    uid: uid ?? action?.tid ?? payload.uid,
+    rid: payload.toId(puid: uid ?? payload.uid, kind: action?.type ?? kind),
   );
-}
-
-class FeedStateView {
-  final StatusView status;
-  final FeedView content;
-  final ActionsView actions;
-  const FeedStateView(this.status, this.content, this.actions);
-}
-
-class StateView {
-  final StatusView status;
-  final ActionsView actions;
-  const StateView(this.status, this.actions);
 }

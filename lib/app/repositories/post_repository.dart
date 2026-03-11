@@ -49,8 +49,13 @@ class PostRepository extends IRepository<Feed> with PostMixin {
     ActionTarget target, [
     ActionType type = ActionType.like,
   ]) => switch (target) {
-    ParentTarget(:final pid) => toggle(pid, currentUid),
-    ChildTarget(:final pid, :final cid) => subtoggle(pid, cid, currentUid),
+    ParentTarget(:final pid) => toggle(pid, currentUid, type),
+    ChildTarget(:final pid, :final cid) => subtoggle(
+      pid,
+      cid,
+      currentUid,
+      type: type,
+    ),
   };
 
   AsWait destroyPost(Feed post, [String col = comments]) {

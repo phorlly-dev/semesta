@@ -2,8 +2,8 @@ import 'package:jiffy/jiffy.dart';
 import 'package:semesta/app/services/storage_service.dart';
 import 'package:semesta/public/extensions/date_time_extension.dart';
 import 'package:semesta/public/extensions/array_extension.dart';
+import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 extension StringX on String {
@@ -117,7 +117,8 @@ extension StringX on String {
     return null;
   }
 
-  /// A helper method to find the first match of a regular expression pattern in the string, used for extracting specific patterns (like hashtags or mentions) from the string based on a provided regex pattern.
+  /// A helper method to find the first match of a regular expression pattern in the string,
+  /// used for extracting specific patterns (like hashtags or mentions) from the string based on a provided regex pattern.
   RegExpMatch? matchedFirst([String pattern = r'(^|\s)([@#])(\w*)$']) {
     return RegExp(pattern).firstMatch(this);
   }
@@ -135,6 +136,11 @@ extension StringX on String {
 }
 
 extension Str on String? {
-  bool get nil => this == null;
+  bool get nil {
+    final str = this;
+
+    return str?.isEmpty ?? this == null;
+  }
+
   bool get notNil => !nil;
 }

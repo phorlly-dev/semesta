@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/mixins/repository_mixin.dart';
 import 'package:semesta/public/helpers/utils_helper.dart';
 import 'package:semesta/src/components/global/cached_tab.dart';
 import 'package:semesta/src/widgets/main/imaged_render.dart';
@@ -14,13 +13,13 @@ class UserMediaTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final key = getKey(id: _uid, screen: Screen.media);
     return CachedTab(
-      isGrid: true,
+      grid: true,
       controller: pctrl,
       cache: pctrl.stateFor(key),
       message: "There's no media yet.",
       onInit: () => pctrl.loadUserMedia(_uid),
-      onMore: () => pctrl.loadUserMedia(_uid, QueryMode.next),
-      onRefresh: () => pctrl.loadUserMedia(_uid, QueryMode.refresh),
+      onMore: () => pctrl.loadUserMedia(_uid),
+      onRefresh: () => pctrl.loadUserMedia(_uid, size: 100),
       builder: (item) {
         final post = item.feed;
         return ImagedRender(

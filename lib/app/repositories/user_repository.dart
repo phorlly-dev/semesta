@@ -39,20 +39,27 @@ class UserRepository extends IRepository<Author> with UserMixin {
   AsWait toggleFollow(String id, String uid) async {
     if (id == uid) return;
 
-    invalidateFollowCache(id);
-    invalidateFollowCache(uid);
-
-    final iRef = reference(id).collection(following).doc(uid);
-    final uRef = reference(uid).collection(followers).doc(id);
+    final iref = reference(id);
+    final uref = reference(uid);
+    final iFollow = iref.collection(following).doc(uid);
+    final uFollow = uref.collection(followers).doc(id);
     final data = Reaction(id: id, tid: uid, type: FeedKind.following);
 
-    if ((await iRef.get()).exists) {
-      await iRef.delete();
-      await uRef.delete();
-    } else {
-      await iRef.set(data.toPayload());
-      await uRef.set(data.copyWith(type: FeedKind.follower).toPayload());
-    }
+    await execute((run) async {
+      if (!(await run.get(iref)).exists) return;
+
+      if ((await run.get(iFollow)).exists) {
+        run.delete(iFollow);
+        run.delete(uFollow);
+        run.update(iref, {'follows.i': setVal(-1)});
+        run.update(uref, {'follows.u': setVal(-1)});
+      } else {
+        run.set(iFollow, data.toPayload());
+        run.set(uFollow, data.copyWith(type: FeedKind.follower).toPayload());
+        run.update(iref, {'follows.i': setVal()});
+        run.update(uref, {'follows.u': setVal()});
+      }
+    });
   }
 
   @override

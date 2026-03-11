@@ -18,20 +18,18 @@ class ListScrollable extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      margin: margin,
-      child: CustomScrollView(
-        reverse: reverse,
-        controller: controller,
-        scrollDirection: direction,
-        physics: scrollable
-            ? const AlwaysScrollableScrollPhysics()
-            : const NeverScrollableScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: children,
-      ),
-    );
-  }
+  Widget build(BuildContext _) => Container(
+    padding: padding,
+    margin: margin,
+    child: CustomScrollView(
+      reverse: reverse,
+      controller: controller,
+      scrollDirection: direction,
+      physics: scrollable
+          ? const AlwaysScrollableScrollPhysics()
+          : const NeverScrollableScrollPhysics(),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: children,
+    ),
+  );
 }

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get_rx/get_rx.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:semesta/public/functions/custom_toast.dart';
@@ -43,6 +41,7 @@ class AuthController extends GetxController {
   AsWait logout() => _exhandler(
     () async {
       await _repo.signOut();
+      _authSub?.cancel();
       currentUser.value = null;
     },
     type: ToastType.warning,
@@ -57,7 +56,7 @@ class AuthController extends GetxController {
     loading.value = true;
     try {
       await callback();
-      await Wait.delayed(Durations.medium2, () => _bindAuthStream());
+      _bindAuthStream();
       CustomToast.render(message, type: type);
     } on FirebaseAuthException catch (err) {
       CustomToast.error(_handleError(err));
@@ -69,7 +68,7 @@ class AuthController extends GetxController {
     }
   }
 
-  StreamSubscription? _authSub;
+  StreamSubscription<User?>? _authSub;
   void _bindAuthStream() {
     _authSub = _repo.auth.authStateChanges().listen((user) {
       currentUser.value = user;

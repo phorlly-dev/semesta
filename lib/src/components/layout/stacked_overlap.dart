@@ -18,16 +18,14 @@ class StackedOverlap extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: fit,
-      clipBehavior: clip,
-      alignment: alignment,
-      children: [
-        if (firstChild.notNil) Positioned.fill(child: firstChild!),
-        ?nextChild,
-        ...children,
-      ],
-    );
-  }
+  Widget build(BuildContext _) => Stack(
+    fit: fit,
+    clipBehavior: clip,
+    alignment: alignment,
+    children: [
+      if (firstChild.notNil) Positioned.fill(child: firstChild!),
+      ?nextChild,
+      ...children,
+    ],
+  );
 }

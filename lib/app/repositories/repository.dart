@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
@@ -50,17 +51,22 @@ abstract class IRepository<T> extends GenericRepository
     String subdoc, [
     ActionType type = ActionType.like,
   ]) async {
+    final kind = kindFor(type);
     final sref = reference(doc);
-    if (!(await sref.get()).exists) return;
-
     final ref = sref.collection(colFor(type)).doc(subdoc);
-    final payload = Reaction(
-      type: kindFor(type),
-      id: doc,
-      tid: subdoc,
-    ).toPayload();
+    final payload = Reaction(type: kind, id: doc, tid: subdoc).toPayload();
 
-    (await ref.get()).exists ? await ref.delete() : await ref.set(payload);
+    await execute((run) async {
+      if (!(await run.get(sref)).exists) return;
+
+      if ((await run.get(ref)).exists) {
+        run.delete(ref);
+        run.update(sref, toggleStats(kind, -1));
+      } else {
+        run.set(ref, payload);
+        run.update(sref, toggleStats(kind));
+      }
+    });
   }
 
   /// [mainDoc] - Source document ID (e.g., post ID)
@@ -75,18 +81,25 @@ abstract class IRepository<T> extends GenericRepository
     String col = comments,
     ActionType type = ActionType.like,
   }) async {
+    final kind = kindFor(type);
     final sref = reference(mainDoc).collection(col).doc(doc);
-    if (!(await sref.get()).exists) return;
-
     final ref = sref.collection(colFor(type)).doc(subdoc);
-    final payload = Reaction(
-      id: doc,
-      tid: subdoc,
-      type: kindFor(type),
-    ).toPayload();
+    final payload = Reaction(id: doc, tid: subdoc, type: kind).toPayload();
 
-    (await ref.get()).exists ? await ref.delete() : await ref.set(payload);
+    await execute((run) async {
+      if (!(await run.get(sref)).exists) return;
+
+      if ((await run.get(ref)).exists) {
+        run.delete(ref);
+        run.update(sref, toggleStats(kind, -1));
+      } else {
+        run.set(ref, payload);
+        run.update(sref, toggleStats(kind));
+      }
+    });
   }
+
+  FieldValue setVal([int value = 1]) => FieldValue.increment(value);
 
   FeedKind kindFor(ActionType type) => switch (type) {
     ActionType.like => FeedKind.like,

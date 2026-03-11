@@ -8,20 +8,18 @@ class AvatarPreviewPage extends StatelessWidget {
   const AvatarPreviewPage(this._uid, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: uctrl.loadUser(_uid),
-      builder: (_, snapshot) {
-        final data = snapshot.data;
-        final media = data?.media;
+  Widget build(BuildContext _) => FutureBuilder(
+    future: uctrl.loadUser(_uid),
+    builder: (_, snapshot) {
+      final data = snapshot.data;
+      final media = data?.media;
 
-        return DataBinder(
-          nil: media == null,
-          loading: data == null,
-          message: 'No avatar available',
-          child: ImagedPreview([media?.url ?? ''], media: [media?.path ?? '']),
-        );
-      },
-    );
-  }
+      return DataBinder(
+        nil: media == null,
+        loading: data == null,
+        message: 'No avatar available',
+        child: ImagedPreview([media?.url ?? ''], media: [media?.path ?? '']),
+      );
+    },
+  );
 }

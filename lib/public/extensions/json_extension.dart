@@ -101,6 +101,9 @@ extension AsMapX on AsMap {
 
     return result;
   }
+}
 
+extension MapX<T> on Mapper<T> {
   bool get nil => values.any((v) => v is List && v.isEmpty);
+  bool get notNil => !nil;
 }

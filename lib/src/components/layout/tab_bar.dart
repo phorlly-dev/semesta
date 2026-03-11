@@ -19,22 +19,20 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(kTextTabBarHeight);
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: kTextTabBarHeight,
-      child: TabBar(
-        isScrollable: scrollable,
-        controller: controller,
-        indicatorSize: TabBarIndicatorSize.label,
-        labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-        unselectedLabelStyle: TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 14,
-        ),
-        tabAlignment: tabAlignment,
-        tabs: tabs,
-        onTap: onTap,
+  Widget build(BuildContext context) => SizedBox(
+    height: kTextTabBarHeight,
+    child: TabBar(
+      isScrollable: scrollable,
+      controller: controller,
+      indicatorSize: TabBarIndicatorSize.label,
+      labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      unselectedLabelStyle: TextStyle(
+        fontWeight: FontWeight.w500,
+        fontSize: 14,
       ),
-    );
-  }
+      tabAlignment: tabAlignment,
+      tabs: tabs,
+      onTap: onTap,
+    ),
+  );
 }

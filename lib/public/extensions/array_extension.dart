@@ -117,7 +117,6 @@ extension FeedListX on List<Feed> {
       Create.quote => FeedView(
         post,
         kind: FeedKind.quote,
-        created: post.createdAt,
         uid: uid ?? post.uid,
         rid: post.toId(kind: FeedKind.quote),
       ),
@@ -125,17 +124,11 @@ extension FeedListX on List<Feed> {
       Create.reply => FeedView(
         post,
         kind: FeedKind.reply,
-        created: post.createdAt,
         uid: uid ?? post.uid,
         rid: post.toId(kind: FeedKind.reply),
       ),
 
-      Create.post => FeedView(
-        post,
-        rid: post.toId(),
-        created: post.createdAt,
-        uid: uid ?? post.uid,
-      ),
+      Create.post => FeedView(post, rid: post.toId(), uid: uid ?? post.uid),
     };
   }).whereType<FeedView>().toList().sortOrder;
 }
@@ -146,11 +139,8 @@ extension AuthorListX on List<Author> {
     List<Reaction> actions,
     Defo<Reaction, String> selector,
   ) => map((user) {
-    final action = actions.followMe(selector)[user.id];
-    if (action == null) return null;
-
-    return AuthedView(user, action);
-  }).whereType<AuthedView>().toList();
+    return AuthedView(user, action: actions.followMe(selector)[user.id]);
+  }).whereType<AuthedView>().toList().sortOrder;
 }
 
 extension ReactionListX on List<Reaction> {
@@ -169,7 +159,11 @@ extension IterableX<T> on Iterable<T> {
 }
 
 extension ArrayX<T> on List<T>? {
-  bool get nil => this == null;
+  bool get nil {
+    final arr = this;
+    return arr?.isEmpty ?? this == null;
+  }
+
   bool get notNil => !nil;
 }
 

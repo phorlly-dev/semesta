@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/app/models/author.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/extensions/controller_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
-import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
-import 'package:semesta/public/utils/scroll_aware.dart';
 import 'package:semesta/src/components/layout/tab_sliver.dart';
-import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
+import 'package:semesta/src/components/layout/bar_sliver.dart';
 import 'package:semesta/src/components/layout/nested_scrollable.dart';
 import 'package:semesta/src/components/layout/_tab.dart';
 import 'package:semesta/src/components/user/profile_header.dart';
-import 'package:semesta/src/components/global/animated_card.dart';
 import 'package:semesta/src/components/user/profile_info.dart';
 
 class UserProfile extends StatelessWidget {
   final bool authed;
-  final String _uid;
+  final Author _user;
   final int initIndex;
   final List<Widget> children;
   final ValueChanged<int>? onTap;
   final int postCount, mediaCount;
   const UserProfile(
-    this._uid, {
+    this._user, {
     super.key,
     this.children = const [],
     this.onTap,
@@ -37,55 +34,31 @@ class UserProfile extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
-    return StreamBuilder(
-      stream: actrl.status$(_uid),
-      builder: (_, snapshot) {
-        if (!snapshot.hasData) return const AnimatedCard();
-
-        final state = snapshot.data!;
-        final authed = state.authed;
-        final author = state.author;
-
-        return TabLayout(
-          onTap: onTap,
-          index: initIndex,
-          tabs: ['Posts', 'Replies', 'Media'],
-          builder: (ctrl, tab) => AnimatedBuilder(
-            animation: state,
-            builder: (_, child) => NestedScrollable(
-              builder: (_) => [
-                ScrollAware(
-                  (visible) => AppNavBarSliver(
-                    middle: Text(authed ? 'Your profile' : author.name),
-                    end: authed
-                        ? IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.settings),
-                            color: context.outline,
-                          )
-                        : IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.search),
-                            color: context.outline,
-                          ),
-                    toolbar: visible ? kToolbarHeight : 0,
-                  ),
-                ),
-
-                ProfileHeader(author, authed: authed),
-
-                // Profile info section
-                SliverToBoxAdapter(child: ProfileInfo(_count, state)),
-
-                // Tab bar section
-                TabSliver(tab),
-              ],
-              child: TabBarView(controller: ctrl, children: children),
-            ),
+  Widget build(BuildContext context) => TabLayout(
+    onTap: onTap,
+    index: initIndex,
+    tabs: ['Posts', 'Replies', 'Media'],
+    builder: (ctrl, tab) => NestedScrollable(
+      builder: (visible, _) => [
+        TopBarSliver(
+          pinned: visible,
+          middle: Text(authed ? 'Your profile' : _user.name),
+          end: IconButton(
+            icon: Icon(authed ? Icons.settings : Icons.search),
+            color: context.outline,
+            onPressed: () {},
           ),
-        );
-      },
-    );
-  }
+        ),
+
+        ProfileHeader(_user, authed: authed),
+
+        // Profile info section
+        SliverToBoxAdapter(child: ProfileInfo(_count, _user)),
+
+        // Tab bar section
+        TabSliver(tab),
+      ],
+      child: TabBarView(controller: ctrl, children: children),
+    ),
+  );
 }

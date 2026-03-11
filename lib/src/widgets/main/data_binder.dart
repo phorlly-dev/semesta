@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get_utils/src/extensions/context_extensions.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
-import 'package:semesta/src/widgets/sub/occurred_error.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
-import 'package:semesta/src/widgets/sub/empty_data.dart';
+import 'package:semesta/src/widgets/extra/occurred_error.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/empty_data.dart';
 
 class DataBinder extends StatelessWidget {
   final Widget child;

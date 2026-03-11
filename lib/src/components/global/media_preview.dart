@@ -7,14 +7,14 @@ class MediaPreview extends StatelessWidget {
   const MediaPreview(this._assets, {super.key, this.onRemove});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext _) {
     if (_assets.isEmpty) return const SizedBox.shrink();
 
-    return _assets.length == 1 ? _single(context) : _multiple(context);
+    return _assets.length == 1 ? _single : _multiple;
   }
 
   // === One image full preview ===
-  Widget _single(BuildContext context) {
+  Widget get _single {
     final asset = _assets.first;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -50,7 +50,7 @@ class MediaPreview extends StatelessWidget {
   }
 
   // === Multiple images, horizontal scroll ===
-  Widget _multiple(BuildContext context) {
+  Widget get _multiple {
     return SizedBox(
       height: 210,
       child: ListView.separated(

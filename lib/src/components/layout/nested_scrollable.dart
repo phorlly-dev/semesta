@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/public/utils/type_def.dart';
+import 'package:semesta/public/utils/scroll_aware.dart';
+
+typedef ListBuilder = List<Widget> Function(bool visible, bool innerBox);
 
 class NestedScrollable extends StatelessWidget {
   final Widget child;
   final bool floating, reverse, scrollable;
   final Axis direction;
   final ScrollController? scroller;
-  final Defo<bool, List<Widget>> builder;
+  final ListBuilder builder;
   const NestedScrollable({
     super.key,
     required this.child,
@@ -19,8 +21,8 @@ class NestedScrollable extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return NestedScrollView(
+  Widget build(BuildContext _) => ScrollAware(
+    (value) => NestedScrollView(
       body: child,
       reverse: reverse,
       controller: scroller,
@@ -29,7 +31,7 @@ class NestedScrollable extends StatelessWidget {
       physics: scrollable
           ? const AlwaysScrollableScrollPhysics()
           : const NeverScrollableScrollPhysics(),
-      headerSliverBuilder: (_, innerBox) => builder.call(innerBox),
-    );
-  }
+      headerSliverBuilder: (_, innerBox) => builder.call(value, innerBox),
+    ),
+  );
 }

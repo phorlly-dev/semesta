@@ -1,5 +1,5 @@
 import 'package:semesta/app/models/media.dart';
-import 'package:semesta/app/models/stats.dart';
+import 'package:semesta/app/models/status.dart';
 import 'package:semesta/public/extensions/json_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
@@ -18,10 +18,9 @@ class Author extends IModel<Author> {
   final Media media;
 
   final Follow follows;
-  final DateTime birthdate;
+  final DateTime? birthdate;
   final bool edited, removed, verified;
-
-  Author({
+  const Author({
     super.id,
     super.name = '',
     this.email = '',
@@ -37,8 +36,8 @@ class Author extends IModel<Author> {
     this.media = const Media(),
     super.createdAt,
     super.updatedAt,
-    DateTime? birthdate,
-  }) : birthdate = birthdate ?? now.add(const Duration(days: 365 * 16));
+    this.birthdate,
+  });
 
   @override
   List<Object?> get props => [
@@ -58,8 +57,8 @@ class Author extends IModel<Author> {
     removed,
   ];
 
-  factory Author.fromState(AsMap json) => Author(
-    id: json.id,
+  factory Author.fromState(AsMap json, [String? uid]) => Author(
+    id: uid ?? json.id,
     name: json.name,
     birthdate: json.asDate('birthdate'),
     follows: json.asJsons('follows', Follow.fromState),
@@ -92,7 +91,7 @@ class Author extends IModel<Author> {
     'removed': removed,
     'edited': edited,
     'gender': gender.name,
-    'birthdate': toEpoch(birthdate),
+    'birthdate': toEpoch(birthdate ?? now.add(const Duration(days: 365 * 16))),
   };
 
   @override

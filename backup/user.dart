@@ -118,3 +118,148 @@
   //     clearCached(ki);
   //   });
   // }
+//==============================User Follow===========
+  // Waits<Reaction> getFollows(
+  //   String uid, {
+  //   int limit = 30,
+  //   bool i = true,
+  // }) async {
+  //   final key = _key(uid, limit, i);
+  //   if (_followCache.containsKey(key)) return _followCache[key]!;
+
+  //   final data = i
+  //       ? await getReactions({keyId: uid}, limit: limit, col: following)
+  //       : await getReactions({targetId: uid}, limit: limit);
+
+  //   _followCache[key] = data;
+  //   return data;
+  // }
+
+  //   Waits<AuthedView> loadUserFollowing(
+  //   String uid, [
+  //   QueryMode mode = QueryMode.normal,
+  // ]) async {
+  //   final actions = await urepo.getFollows(uid);
+  //   if (actions.isEmpty) return const [];
+
+  //   final keys = actions.toKeys((value) => value.tid);
+  //   final users = await urepo.getInOrder(keys, mode: mode);
+  //   return users.fromFollow(actions, (value) => value.tid);
+  // }
+
+  //========================View Status=============
+//   class StatusView with ChangeNotifier {
+//   final Author author;
+//   final bool authed;
+//   bool iFollow;
+//   final bool uFollow;
+//   Follow get follows => author.follows;
+
+//   StatusView(
+//     this.author, {
+//     this.authed = false,
+//     this.iFollow = false,
+//     this.uFollow = false,
+//   });
+
+//   StatusView copyWith({
+//     Author? author,
+//     Author? actor,
+//     bool? authed,
+//     bool? iFollow,
+//     bool? uFollow,
+//   }) => StatusView(
+//     author ?? this.author,
+//     authed: authed ?? this.authed,
+//     iFollow: iFollow ?? this.iFollow,
+//     uFollow: uFollow ?? this.uFollow,
+//   );
+
+//   void toggle() {
+//     int v = follows.i;
+//     iFollow = !iFollow;
+//     author.copyWith(follows: follows.copyWith(i: iFollow ? v++ : v--));
+//     notifyListeners();
+//   }
+// }
+
+//=====================Follow State=================
+// class FollowTile extends StatelessWidget {
+//   final Author _user;
+//   const FollowTile(this._user, {super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return StreamBuilder(
+//       stream: actrl.status$(_user.id),
+//       builder: (_, snapshot) {
+//         if (!snapshot.hasData) return const AnimatedCard();
+
+//         final state = snapshot.data!;
+//         return Animated(
+//           child: DirectionY(
+//             children: [
+//               if (state.uFollow) FollowBanner(start: 36),
+
+//               SamepleHeader(
+//                 spacing: 24,
+//                 padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 6, 8),
+//                 leading: AnimatedAvatar(
+//                   MediaSource.network(_user.media.url),
+//                   padding: const EdgeInsetsDirectional.only(top: 6),
+//                 ),
+//                 actions: [
+//                   if (!state.authed)
+//                     AnimatedBuilder(
+//                       animation: state,
+//                       builder: (_, child) {
+//                         return FollowButton(
+//                           state.chekedFollow,
+//                           onPressed: () {
+//                             if (state.iFollow) {
+//                               context.dialog(
+//                                 title: CombinedText(
+//                                   primary: 'Unfollow',
+//                                   secondary: '${_user.uname}?',
+//                                 ),
+//                                 children: [Text(unfollow)],
+//                                 onConfirm: () {
+//                                   state.toggle();
+//                                   context.pop();
+//                                   actrl.toggleFollow(state);
+//                                 },
+//                                 labelBtn: 'Unfollow',
+//                                 iconBtn: Icons.person_remove_sharp,
+//                                 color: context.onSurface,
+//                               );
+//                             } else {
+//                               state.toggle();
+//                               actrl.toggleFollow(state);
+//                             }
+//                           },
+//                         );
+//                       },
+//                     ),
+//                 ],
+//                 children: [
+//                   DisplayName(_user.name, maxChars: 32),
+//                   Username(_user.uname, maxChars: 50),
+//                   if (_user.bio.isNotEmpty) ...[
+//                     SizedBox(height: 6),
+//                     Bio(_user.bio),
+//                   ],
+//                 ],
+//               ),
+
+//               const BreakSection(bold: .4),
+//               const SizedBox(height: 8),
+//             ],
+//           ),
+//           onTap: () async {
+//             await context.openProfile(_user.id, state.authed);
+//           },
+//         );
+//       },
+//     );
+//   }
+// }

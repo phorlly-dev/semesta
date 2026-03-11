@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
 
 class CustomImage extends StatelessWidget {
   final MediaSource _source;

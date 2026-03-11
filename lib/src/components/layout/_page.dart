@@ -17,17 +17,15 @@ class PageLayout extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: color ?? context.scaffold,
-      appBar: header,
-      drawer: menu == null ? null : SafeArea(child: menu!),
-      body: SafeArea(child: Container(child: content ?? SizedBox.shrink())),
-      bottomSheet: popup,
-      floatingActionButton: button,
-      bottomNavigationBar: footer,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: color ?? context.card,
+    appBar: header,
+    drawer: menu == null ? null : SafeArea(child: menu!),
+    body: SafeArea(child: Container(child: content ?? SizedBox.shrink())),
+    bottomSheet: popup,
+    floatingActionButton: button,
+    bottomNavigationBar: footer,
+    floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+    floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
+  );
 }

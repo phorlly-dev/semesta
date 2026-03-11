@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/helpers/feed_view.dart';
+import 'package:semesta/public/extensions/model_extension.dart';
+import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/global/media_gallery.dart';
 import 'package:semesta/src/components/post/actions_bar.dart';
 import 'package:semesta/src/components/post/status_bar.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class CorePostCard extends StatelessWidget {
-  final StateView _state;
+  final WriterView _state;
   final String? uid;
   final bool primary, profiled;
   final Widget? above, middle, reference;
@@ -31,8 +32,7 @@ class CorePostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actions = _state.actions;
-    final model = actions.feed;
+    final model = _state.feed;
     final media = model.media;
 
     return VisibilityDetector(
@@ -41,8 +41,7 @@ class CorePostCard extends StatelessWidget {
         children: [
           ?above,
           StatusBar(
-            _state.status,
-            actions,
+            _state,
             uid: uid,
             end: end,
             start: start,
@@ -55,7 +54,7 @@ class CorePostCard extends StatelessWidget {
             child: DirectionY(
               children: [
                 if (media.isNotEmpty)
-                  MediaGallery(media, id: model.id, ratio: ratio),
+                  MediaGallery(media, id: model.id, ratio: ratio, start: 60),
 
                 ?middle,
               ],
@@ -64,7 +63,7 @@ class CorePostCard extends StatelessWidget {
               await context.openById(routes.detail, model.id);
             },
           ),
-          ActionsBar(actions),
+          ActionsBar(model, start: 60),
 
           if (!primary) const BreakSection(),
           const SizedBox(height: 6),
@@ -72,7 +71,7 @@ class CorePostCard extends StatelessWidget {
       ),
       onVisibilityChanged: (info) {
         if (info.visibleFraction > 0.6) {
-          pctrl.markViewed(actions.target);
+          pctrl.markViewed(model.toTarget);
         }
       },
     );

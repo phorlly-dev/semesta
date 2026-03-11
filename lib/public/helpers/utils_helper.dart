@@ -8,6 +8,7 @@ enum Screen {
   detail,
   following,
   bookmark,
+  suggestion,
   post,
   quote,
   comment,
@@ -26,6 +27,7 @@ String getKey({String id = '', Screen screen = Screen.home}) {
     Screen.favorite => 'user:$id:$favorites',
     Screen.bookmark => 'user:$id:$bookmarks',
     Screen.following => 'home:$id:$following',
+    Screen.suggestion => 'user:$id:suggestions',
   };
 }
 

@@ -11,8 +11,8 @@ import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/widgets/main/custom_button.dart';
 import 'package:semesta/src/widgets/main/data_form.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -26,55 +26,53 @@ class _AuthPageState extends State<AuthPage> {
   final _kf = GlobalKey<FormBuilderState>();
 
   @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final loading = octrl.loading.value;
-      return Overlapping(
-        loading: loading,
-        message: _primary ? 'Signing Up' : 'Signing In',
-        child: PageLayout(
-          content: DataForm(
-            _kf,
-            autovalidate: AutovalidateMode.onUserInteraction,
-            children: [
-              // Logo/Title
-              AuthHeader(_primary),
-              if (!_primary) const SizedBox(height: 12),
+  Widget build(BuildContext _) => Obx(() {
+    final loading = octrl.loading.value;
+    return Overlapping(
+      loading: loading,
+      message: _primary ? 'Signing Up' : 'Signing In',
+      child: PageLayout(
+        content: DataForm(
+          _kf,
+          autovalidate: AutovalidateMode.onUserInteraction,
+          children: [
+            // Logo/Title
+            AuthHeader(_primary),
+            if (!_primary) const SizedBox(height: 12),
 
-              //Input Fields
-              _primary ? SignUp(_kf) : SignIn(_kf, loading: loading),
+            //Input Fields
+            _primary ? SignUp(_kf) : SignIn(_kf, loading: loading),
 
-              // Forgot Password
-              // if (!_primary)
-              //   Align(
-              //     alignment: Alignment.centerRight,
-              //     child: TextButton(
-              //       onPressed: () {},
-              //       child: Text(
-              //         'Forgot Password?',
-              //         style: TextStyle(
-              //           color: const Color(0xFF4A9EFF),
-              //           fontSize: 14,
-              //         ),
-              //       ),
-              //     ),
-              //   ),
-              if (!_primary) _buildButtons(),
+            // Forgot Password
+            // if (!_primary)
+            //   Align(
+            //     alignment: Alignment.centerRight,
+            //     child: TextButton(
+            //       onPressed: () {},
+            //       child: Text(
+            //         'Forgot Password?',
+            //         style: TextStyle(
+            //           color: const Color(0xFF4A9EFF),
+            //           fontSize: 14,
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            if (!_primary) _buildButtons(),
 
-              // Toggle Sign In/Up
-              AuthFoooter(
-                _primary,
-                onPressed: () => setState(() {
-                  _primary = !_primary;
-                  _kf.currentState?.reset();
-                }),
-              ),
-            ],
-          ),
+            // Toggle Sign In/Up
+            AuthFoooter(
+              _primary,
+              onPressed: () => setState(() {
+                _primary = !_primary;
+                _kf.currentState?.reset();
+              }),
+            ),
+          ],
         ),
-      );
-    });
-  }
+      ),
+    );
+  });
 
   Widget _buildButtons() {
     return DirectionY(

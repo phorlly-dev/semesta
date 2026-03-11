@@ -3,16 +3,15 @@ import 'package:semesta/app/controllers/highlight_controller.dart';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/date_time_extension.dart';
-import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/composer/post_editor.dart';
 import 'package:semesta/src/components/global/text_expandable.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
+import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/main/imaged_render.dart';
-import 'package:semesta/src/widgets/sub/animated_avatar.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_avatar.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 class RepostEditor extends StatelessWidget {
@@ -35,84 +34,62 @@ class RepostEditor extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: pctrl.loadReference(_post),
-      builder: (_, snapshot) {
-        if (!snapshot.hasData) return const AnimatedLoader(cupertino: true);
-
-        final state = snapshot.data!;
-        final actor = state.author;
-        final parent = state.feed;
-        return PostEditor(
-          avatar: avatar,
-          input: input,
-          label: label,
-          onChanged: onChanged,
-          assets: assets,
-          onRemove: onRemove,
-          bottom: DirectionY(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
+  Widget build(BuildContext _) => WriterBuilder(
+    _post,
+    (context, parent, actor) => PostEditor(
+      avatar: avatar,
+      input: input,
+      label: label,
+      onChanged: onChanged,
+      assets: assets,
+      onRemove: onRemove,
+      bottom: DirectionY(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        children: [
+          DirectionY(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             children: [
-              DirectionY(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+              SamepleHeader(
+                padding: const EdgeInsets.symmetric(),
+                leading: AnimatedAvatar(
+                  MediaSource.network(actor.media.url),
+                  size: 32,
+                  padding: EdgeInsets.only(top: 8),
                 ),
-                children: [
-                  DirectionX(
-                    children: [
-                      AnimatedAvatar(
-                        MediaSource.network(actor.media.url),
-                        size: 32,
-                        padding: EdgeInsets.only(top: 8),
-                      ),
-
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DirectionY(
-                          children: [
-                            DisplayName(actor.name),
-                            Username(actor.uname),
-                          ],
-                        ),
-                      ),
-
-                      const Spacer(),
-                      Text(
-                        parent.createdAt.toAgo,
-                        style: TextStyle(
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                actions: [
+                  Text(
+                    parent.createdAt.toAgo,
+                    style: TextStyle(
+                      color: Colors.grey.shade500,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-
-                  const SizedBox(height: 8),
-
-                  // input
-                  TextExpandable(parent.title, textColor: context.secondary),
                 ],
+                children: [DisplayName(actor.name), Username(actor.uname)],
               ),
 
-              if (parent.media.isNotEmpty) ...[
+              if (parent.title.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                ImagedRender(
-                  parent.media[0],
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(8),
-                    bottomRight: Radius.circular(8),
-                  ),
-                ),
+                TextExpandable(parent.title, textColor: context.secondary),
               ],
             ],
           ),
-        );
-      },
-    );
-  }
+
+          if (parent.media.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            ImagedRender(
+              parent.media[0],
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(8),
+                bottomRight: Radius.circular(8),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }

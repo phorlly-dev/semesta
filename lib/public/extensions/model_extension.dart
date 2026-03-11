@@ -2,11 +2,9 @@ import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/hashtag.dart';
 import 'package:semesta/app/models/media.dart';
 import 'package:semesta/app/models/model.dart';
-import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 extension IModelX on IModel? {
@@ -63,9 +61,11 @@ extension FeedX on Feed {
   /// Path for reactions, if it's a comment, the path will be 'p/{pid}/comments/{id}', otherwise it will be 'p/{id}'.
   String get toDoc => hasComment ? '$pid/$comments/$id' : id;
 
+  String get toKey => hasComment ? '$pid:$id' : id;
+
   /// A helper method to determine the appropriate action target for a feed item,
   /// used to correctly route user interactions (like, save, repost) to the correct database path based on whether the item is a post or a comment.
-  ActionTarget get getTarget {
+  ActionTarget get toTarget {
     return hasComment ? ChildTarget(pid, id) : ParentTarget(id);
   }
 
@@ -112,34 +112,6 @@ extension ActionTargetX on ActionTarget {
     ParentTarget(:final pid) => '$rcol/$pid/$ccol/$id',
     ChildTarget(:final pid, :final cid) => '$rcol/$pid/$pcol/$cid/$ccol/$id',
   };
-}
-
-extension StatusViewX on StatusView {
-  /// A helper method to determine the appropriate follow state based on the current relationship with the user,
-  /// used to render the correct follow/unfollow button state in the UI.
-  String get followBanner {
-    if (iFollow && !uFollow) {
-      return 'Following';
-    } else if (!iFollow && uFollow) {
-      return 'Follows you';
-    } else if (iFollow && uFollow) {
-      return 'You follow each other';
-    } else {
-      return '';
-    }
-  }
-
-  /// A helper method to determine the appropriate follow action based on the current relationship with the user,
-  /// used to perform the correct follow/unfollow action when the user interacts with the follow button in the UI.
-  Follow get chekedFollow {
-    if (iFollow) {
-      return Follow.following;
-    } else if (!iFollow && uFollow) {
-      return Follow.followBack;
-    } else {
-      return Follow.follow;
-    }
-  }
 }
 
 extension HashtagX on Hashtag {

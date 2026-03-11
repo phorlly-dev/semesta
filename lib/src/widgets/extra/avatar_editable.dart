@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
-import 'package:semesta/src/widgets/sub/animated_avatar.dart';
+import 'package:semesta/src/widgets/extra/animated_avatar.dart';
 
 class AvatarEditable extends StatelessWidget {
   final double radius;

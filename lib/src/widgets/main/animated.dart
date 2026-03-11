@@ -41,7 +41,7 @@ class _AnimatedState extends State<Animated> {
       onTap: widget.onTap != null ? _animateTap : null,
       onDoubleTap: widget.onDoubleTap,
       onLongPress: widget.onLongPress,
-      behavior: HitTestBehavior.translucent,
+      behavior: HitTestBehavior.opaque,
       child: AnimatedOpacity(
         duration: Durations.short4,
         opacity: _opacity,

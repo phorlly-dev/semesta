@@ -53,62 +53,66 @@ mixin RepositoryMixin<T> on FirebaseService {
 
   /// Get all documents (basic)
   Waits<T> index({
-    int limit = 20,
-    bool descending = true,
+    int size = 20,
+    bool des = true,
+    Object? newest,
     String orderKey = made,
-    QueryMode mode = QueryMode.normal,
-  }) => collection(colName)
-      .orderBy(orderKey, descending: descending)
-      .limit(mode == QueryMode.refresh ? 100 : limit)
-      .get()
-      .then((value) => getMore(value, fromState));
+  }) async {
+    final res = state(
+      des: des,
+      newest: newest,
+      orderKey: orderKey,
+      collection(colName).limit(size),
+    );
+
+    return getMore(await res.get(), fromState);
+  }
 
   /// Get all documents (anvanced)
   Waits<T> subindex({
-    int limit = 20,
+    int size = 20,
+    bool des = true,
+    Object? newest,
     String col = comments,
-    bool descending = true,
     String orderKey = made,
-    QueryMode mode = QueryMode.normal,
-  }) => subcollection(col)
-      .orderBy(orderKey, descending: descending)
-      .limit(mode == QueryMode.refresh ? 100 : limit)
-      .get()
-      .then((value) => getMore(value, fromState));
+  }) async {
+    final res = state(
+      des: des,
+      newest: newest,
+      orderKey: orderKey,
+      subcollection(col).limit(size),
+    );
+
+    return getMore(await res.get(), fromState);
+  }
 
   /// Advanced query with multiple conditions
   Waits<T> query(
     AsMap conditions, {
-    int limit = 20,
+    int size = 20,
+    bool des = true,
+    Object? newest,
     String orderKey = made,
-    bool descending = true,
-    QueryMode mode = QueryMode.normal,
   }) async {
-    // Early guard
     if (conditions.nil) return const [];
 
-    Query<AsMap> res = collection(colName)
-        .orderBy(orderKey, descending: descending)
-        .limit(mode == QueryMode.refresh ? 100 : limit);
+    Query<AsMap> res = advancedState(
+      des: des,
+      conditions,
+      newest: newest,
+      orderKey: orderKey,
+      collection(colName).limit(size),
+    );
 
-    // Apply multiple where conditions
-    conditions.forEach((key, value) {
-      if (value is List) {
-        res = res.where(key, whereIn: value);
-      } else {
-        res = res.where(key, isEqualTo: value);
-      }
-    });
-
-    // Execute query
     return getMore(await res.get(), fromState);
   }
 
   Sync<T> sync$(String doc) {
-    assert(doc.isNotEmpty, 'Document ID must not be empty');
+    if (doc.isEmpty) return Stream.empty();
+
     return handler(
-      () => reference(doc).snapshots().map((doc) {
-        return getOne(doc, fromState);
+      () => reference(doc).snapshots().map((res) {
+        return getOne(res, fromState);
       }),
       message: 'Failed to stream data in: $doc',
     );
@@ -148,6 +152,47 @@ mixin RepositoryMixin<T> on FirebaseService {
     });
   }
 
+  Query<AsMap> state(
+    Query<AsMap> props, {
+    bool des = true,
+    Object? orderKey,
+    Object? newest,
+  }) {
+    Query<AsMap> res = props;
+    if (orderKey != null) res = res.orderBy(orderKey, descending: des);
+    if (newest != null && orderKey != null) {
+      res = res.where(orderKey, isGreaterThan: newest);
+    }
+
+    return res;
+  }
+
+  Query<AsMap> advancedState(
+    AsMap conditions,
+    Query<AsMap> props, {
+    bool des = true,
+    Object? orderKey,
+    Object? newest,
+  }) {
+    Query<AsMap> res = state(
+      props,
+      des: des,
+      newest: newest,
+      orderKey: orderKey,
+    );
+
+    // Apply multiple where conditions
+    conditions.forEach((key, value) {
+      if (value is List) {
+        res = res.where(key, whereIn: value);
+      } else {
+        res = res.where(key, isEqualTo: value);
+      }
+    });
+
+    return res;
+  }
+
   Wait<Object> callable(String name, [AsMap params = const {}]) async {
     final opt = HttpsCallableOptions(limitedUseAppCheckToken: true);
     final res = await fn.httpsCallable(name, options: opt).call<Object>(params);
@@ -158,88 +203,79 @@ mixin RepositoryMixin<T> on FirebaseService {
 
   Waits<T> getInOrder(
     AsList values, {
-    int limit = 20,
-    QueryMode mode = QueryMode.normal,
+    int size = 20,
+    Object? newest,
+    String orderKey = made,
   }) async {
     if (values.isEmpty) return const [];
 
-    return collection(colName)
-        .orderBy(docId, descending: true)
-        .where(docId, whereIn: values)
-        .limit(mode == QueryMode.refresh ? 100 : limit)
-        .get()
-        .then((value) => getSelected(values, value, fromState));
+    final res = state(
+      newest: newest,
+      orderKey: orderKey,
+      collection(colName).where(docId, whereIn: values).limit(size),
+    );
+
+    return getSelected(values, await res.get(), fromState);
   }
 
   Waits<T> getInSuborder(
     AsList values, {
-    int limit = 20,
+    int size = 20,
     String key = keyId,
+    Object? newest,
+    String orderKey = made,
     String col = comments,
-    QueryMode mode = QueryMode.normal,
   }) async {
     if (values.isEmpty) return const [];
 
-    return subcollection(col)
-        .where(key, whereIn: values)
-        .limit(mode == QueryMode.refresh ? 100 : limit)
-        .get()
-        .then((value) => getSelected(values, value, fromState));
+    final res = state(
+      newest: newest,
+      orderKey: orderKey,
+      subcollection(col).where(key, whereIn: values).limit(size),
+    );
+
+    return getSelected(values, await res.get(), fromState);
   }
 
   Waits<Reaction> getReactions(
     AsMap conditions, {
-    int limit = 30,
+    int size = 30,
+    bool des = true,
+    Object? newest,
     String orderKey = made,
     String col = followers,
-    bool descending = true,
-    QueryMode mode = QueryMode.normal,
   }) async {
-    // Early guard
-    if (conditions.nil) return const [];
+    // if (conditions.nil) return const [];
 
-    Query<AsMap> res = subcollection(col)
-        .orderBy(orderKey, descending: descending)
-        .limit(mode == QueryMode.refresh ? 100 : limit);
+    Query<AsMap> res = advancedState(
+      des: des,
+      conditions,
+      newest: newest,
+      orderKey: orderKey,
+      subcollection(col).limit(size),
+    );
 
-    // Apply multiple where conditions
-    conditions.forEach((key, value) {
-      if (value is List) {
-        res = res.where(key, whereIn: value);
-      } else {
-        res = res.where(key, isEqualTo: value);
-      }
-    });
-
-    // Execute query
     return getMore(await res.get(), Reaction.fromState);
   }
 
   Waits<T> getInGrouped(
     AsMap conditions, {
-    int limit = 20,
+    int size = 20,
+    bool des = true,
+    Object? newest,
     String col = comments,
     String orderKey = made,
-    bool descending = true,
-    QueryMode mode = QueryMode.normal,
   }) async {
-    // Early guard
     if (conditions.nil) return const [];
 
-    Query<AsMap> res = subcollection(col)
-        .orderBy(orderKey, descending: descending)
-        .limit(mode == QueryMode.refresh ? 100 : limit);
+    Query<AsMap> res = advancedState(
+      des: des,
+      conditions,
+      newest: newest,
+      orderKey: orderKey,
+      subcollection(col).limit(size),
+    );
 
-    // Apply multiple where conditions
-    conditions.forEach((key, value) {
-      if (value is List) {
-        res = res.where(key, whereIn: value);
-      } else {
-        res = res.where(key, isEqualTo: value);
-      }
-    });
-
-    // Execute query
     return getMore(await res.get(), fromState);
   }
 }

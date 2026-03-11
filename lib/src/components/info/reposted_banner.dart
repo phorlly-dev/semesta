@@ -3,7 +3,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
 
 class RepostedBanner extends StatelessWidget {
   final String? uid;
@@ -11,34 +11,30 @@ class RepostedBanner extends StatelessWidget {
   const RepostedBanner(this._target, {super.key, this.uid});
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: pctrl.loadRepost(_target, uid),
-      builder: (_, snapshot) {
-        if (!snapshot.hasData) return const SizedBox.shrink();
+  Widget build(BuildContext _) => FutureBuilder(
+    future: pctrl.loadRepost(_target, uid),
+    builder: (context, snapshot) {
+      if (!snapshot.hasData) return const SizedBox.shrink();
 
-        final state = snapshot.data!;
-        final displayName = state.authed ? 'You' : state.name;
-        return Animated(
-          child: DirectionX(
-            spacing: 6,
-            padding: EdgeInsets.only(left: 34, top: 4, bottom: 2),
-            children: [
-              Icon(Icons.autorenew_rounded, color: context.hint, size: 18),
-              Text(
-                '$displayName reposted',
-                style: context.ll?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: context.hint,
-                ),
+      final state = snapshot.data!;
+      final displayName = state.authed ? 'You' : state.name;
+      return Animated(
+        child: DirectionX(
+          spacing: 6,
+          padding: EdgeInsets.only(left: 34, top: 4, bottom: 2),
+          children: [
+            Icon(Icons.autorenew_rounded, color: context.hint, size: 18),
+            Text(
+              '$displayName reposted',
+              style: context.ll?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: context.hint,
               ),
-            ],
-          ),
-          onTap: () async {
-            await context.openProfile(state.uid, state.authed);
-          },
-        );
-      },
-    );
-  }
+            ),
+          ],
+        ),
+        onTap: () => context.openProfile(state.uid, state.authed),
+      );
+    },
+  );
 }

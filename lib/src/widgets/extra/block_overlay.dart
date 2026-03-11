@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
 
 class BlockOverlay extends StatelessWidget {
   final String _title;

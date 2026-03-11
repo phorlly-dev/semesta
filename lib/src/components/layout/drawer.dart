@@ -8,46 +8,50 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/sub/animated_count.dart';
+import 'package:semesta/src/widgets/extra/animated_count.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/sub/animated_avatar.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_avatar.dart';
+import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class AppDrawer extends StatelessWidget {
   final Author _user;
   const AppDrawer(this._user, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Drawer(
-      backgroundColor: context.scaffold,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(16),
-          bottomRight: Radius.circular(16),
-        ),
+  Widget build(BuildContext context) => Drawer(
+    backgroundColor: context.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.only(
+        topRight: Radius.circular(16),
+        bottomRight: Radius.circular(16),
       ),
-      child: DirectionY(
-        children: [
-          _info(context),
+    ),
+    child: DirectionY(
+      children: [
+        _UserInfo(_user),
 
-          const BreakSection(height: 24),
+        const BreakSection(height: 24),
 
-          // Menu
-          _menu(context),
+        // Menu
+        _MenuItems(_user),
 
-          // Bottom row
-          _mode(context),
+        // Bottom row
+        _ThemeMode(),
 
-          const SizedBox(height: 12),
-        ],
-      ),
-    );
-  }
+        const SizedBox(height: 12),
+      ],
+    ),
+  );
+}
 
-  Widget _info(BuildContext context) => DirectionY(
+class _UserInfo extends StatelessWidget {
+  final Author _user;
+  const _UserInfo(this._user);
+
+  @override
+  Widget build(BuildContext context) => DirectionY(
     margin: EdgeInsets.only(left: 24, right: 12, top: 16),
     children: [
       // Header
@@ -55,8 +59,8 @@ class AppDrawer extends StatelessWidget {
         children: [
           AnimatedAvatar(
             MediaSource.network(_user.media.url),
-            padding: EdgeInsets.only(top: 6),
-            onTap: () async {
+            padding: EdgeInsets.only(top: 8),
+            onTap: () {
               context.openProfile(_user.id, true);
               context.pop();
             },
@@ -65,9 +69,7 @@ class AppDrawer extends StatelessWidget {
           const Spacer(),
           IconButton(
             icon: const Icon(Icons.menu_open_rounded),
-            onPressed: () {
-              context.pop();
-            },
+            onPressed: context.pop,
           ),
         ],
       ),
@@ -77,7 +79,7 @@ class AppDrawer extends StatelessWidget {
           size: MainAxisSize.min,
           children: [DisplayName(_user.name), Username(_user.uname)],
         ),
-        onTap: () async {
+        onTap: () {
           context.openProfile(_user.id, true);
           context.pop();
         },
@@ -86,41 +88,40 @@ class AppDrawer extends StatelessWidget {
       const SizedBox(height: 8),
       DirectionX(
         spacing: 12,
-        children: [
-          AnimatedCount(
-            _user.follows.i,
-            kind: FeedKind.following,
-            onTap: () {
-              context.openFollow(
-                routes.friendship,
-                _user.id,
-                idx: 1,
-                name: _user.name,
-              );
-              context.pop();
-            },
-          ),
-
-          AnimatedCount(
-            _user.follows.u,
-            kind: FeedKind.follower,
-            onTap: () {
-              context.openFollow(
-                routes.friendship,
-                _user.id,
-                idx: 0,
-                name: _user.name,
-              );
-              context.pop();
-            },
-          ),
-        ],
+        children: [_countState(context), _countState(context, false)],
       ),
     ],
   );
 
-  Widget _menu(BuildContext context) {
+  Widget _countState(BuildContext context, [bool i = true]) {
+    final index = i ? 1 : 0;
+    final type = i ? FeedKind.following : FeedKind.follower;
+    final value = i ? _user.follows.iFollow : _user.follows.uFollow;
+
+    return AnimatedCount(
+      value,
+      kind: type,
+      onTap: () {
+        context.openFollow(
+          routes.friendship,
+          _user.id,
+          idx: index,
+          name: _user.name,
+        );
+        context.pop();
+      },
+    );
+  }
+}
+
+class _MenuItems extends StatelessWidget {
+  final Author _user;
+  const _MenuItems(this._user);
+
+  @override
+  Widget build(BuildContext context) {
     final icon = 24.0;
+    final uid = _user.id;
     final text = context.tm?.copyWith(fontWeight: FontWeight.bold);
 
     return Expanded(
@@ -132,9 +133,7 @@ class AppDrawer extends StatelessWidget {
             icon: Icons.person_outline,
             style: text,
             sizeIcon: icon,
-            onTap: () async {
-              await context.openProfile(_user.id, true);
-            },
+            onTap: () => context.openProfile(uid, true),
           ),
 
           OptionButton(
@@ -148,18 +147,14 @@ class AppDrawer extends StatelessWidget {
             style: text,
             sizeIcon: icon,
             icon: Icons.bookmark_border,
-            onTap: () async {
-              await context.openById(routes.bookmark, _user.id);
-            },
+            onTap: () => context.openById(routes.bookmark, uid),
           ),
           OptionButton(
             'Liked',
             style: text,
             sizeIcon: icon,
             icon: Icons.favorite_border,
-            onTap: () async {
-              await context.openById(routes.favorite, _user.id);
-            },
+            onTap: () => context.openById(routes.favorite, uid),
           ),
 
           const BreakSection(),
@@ -174,9 +169,9 @@ class AppDrawer extends StatelessWidget {
               vertical: 4,
             ),
             children: [
-              _buildSubItem('Settings'),
-              _buildSubItem('Help Center'),
-              _buildSubItem('About App'),
+              _subitem('Settings'),
+              _subitem('Help Center'),
+              _subitem('About App'),
             ],
           ),
         ],
@@ -184,9 +179,18 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  Widget _mode(BuildContext context) => DirectionX(
+  Widget _subitem(String title, {VoidCallback? onTap}) {
+    return ListTile(title: Text(title), onTap: onTap);
+  }
+}
+
+class _ThemeMode extends StatelessWidget {
+  const _ThemeMode();
+
+  @override
+  Widget build(BuildContext context) => DirectionX(
     padding: const EdgeInsets.symmetric(horizontal: 12),
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    mainAlignment: MainAxisAlignment.spaceBetween,
     children: [
       IconButton(
         tooltip: 'Theme',
@@ -203,8 +207,4 @@ class AppDrawer extends StatelessWidget {
       ),
     ],
   );
-
-  Widget _buildSubItem(String title, {VoidCallback? onTap}) {
-    return ListTile(title: Text(title), onTap: onTap);
-  }
 }

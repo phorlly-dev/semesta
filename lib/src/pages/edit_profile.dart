@@ -8,20 +8,23 @@ import 'package:semesta/app/models/author.dart';
 import 'package:semesta/app/services/cached_service.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
+import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/layout/_page.dart';
-import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
+import 'package:semesta/src/components/layout/bar_sliver.dart';
+import 'package:semesta/src/components/layout/list_scrollable.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
-import 'package:semesta/src/components/user/profile_editable_header.dart';
+import 'package:semesta/src/components/user/profile_header_editable.dart';
 import 'package:semesta/src/widgets/main/data_form.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/sub/dated_picker.dart';
-import 'package:semesta/src/widgets/sub/animated_loader.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
-import 'package:semesta/src/widgets/sub/grouped_options.dart';
-import 'package:semesta/src/widgets/sub/inputable.dart';
+import 'package:semesta/src/widgets/extra/dated_picker.dart';
+import 'package:semesta/src/widgets/extra/animated_loader.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/grouped_options.dart';
+import 'package:semesta/src/widgets/extra/inputable.dart';
 
 class EditProfilePage extends StatefulWidget {
   final String _uid;
@@ -73,105 +76,98 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final avatarFile = grepo.cacheFor(_ka).value;
       final coverFile = grepo.cacheFor(_kc).value;
 
-      return FutureBuilder(
-        future: uctrl.loadUser(widget._uid),
-        builder: (_, snapshot) {
-          if (!snapshot.hasData) return const AnimatedLoader(cupertino: true);
+      return AuthorBuilder(widget._uid, (context, item) {
+        final cover = item.media.others;
+        final imgAvatar = avatarFile == null
+            ? MediaSource.network(item.media.url)
+            : MediaSource.file(avatarFile.path);
+        final imgCover = coverFile == null && cover.isNotEmpty
+            ? MediaSource.network(cover[0])
+            : MediaSource.file(coverFile?.path ?? '');
 
-          final data = snapshot.data!;
-          final cover = data.media.others;
-          final as = avatarFile == null
-              ? MediaSource.network(data.media.url)
-              : MediaSource.file(avatarFile.path);
-          final cs = coverFile == null && cover.isNotEmpty
-              ? MediaSource.network(cover[0])
-              : MediaSource.file(coverFile?.path ?? '');
-
-          return Overlapping(
-            loading: loading,
-            child: PageLayout(
-              content: CustomScrollView(
-                slivers: [
-                  AppNavBarSliver(
-                    pinned: true,
-                    middle: Text("Edit profile"),
-                    end: TextButton(
-                      onPressed: has
-                          ? () => _submit(data, avatarFile, coverFile)
-                          : null,
-                      style: TextButton.styleFrom(
-                        minimumSize: Size(16, 8),
-                        alignment: Alignment.center,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
+        return Overlapping(
+          loading: loading,
+          child: PageLayout(
+            content: ListScrollable(
+              children: [
+                TopBarSliver(
+                  pinned: true,
+                  middle: Text("Edit profile"),
+                  end: TextButton(
+                    onPressed: has
+                        ? () => _submit(item, avatarFile, coverFile)
+                        : null,
+                    style: TextButton.styleFrom(
+                      minimumSize: Size(16, 8),
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                      child: Text(
-                        loading ? 'Saving...' : 'Save',
-                        style: TextStyle(
-                          color: has ? context.primary : context.divider,
-                        ),
+                    ),
+                    child: Text(
+                      loading ? 'Saving...' : 'Save',
+                      style: TextStyle(
+                        color: has ? context.primary : context.divider,
                       ),
                     ),
                   ),
+                ),
 
-                  ProfileEditableHeader(
-                    as,
-                    cs,
-                    onAvatar: _show,
-                    onCover: () => _show(false),
-                  ),
+                ProfileHeaderEditable(
+                  imgAvatar,
+                  imgCover,
+                  onAvatar: _show,
+                  onCover: () => _show(false),
+                ),
 
-                  SliverToBoxAdapter(child: const SizedBox(height: 48)),
-                  SliverToBoxAdapter(
-                    child: DataForm(
-                      _kf,
-                      scrollable: false,
-                      autovalidate: AutovalidateMode.onUserInteraction,
-                      children: [
-                        Inputable(
-                          'name',
-                          icon: Icons.person,
-                          initValue: data.name,
-                          hint: 'Name cannot be blank',
-                          maxLength: 50,
-                          onChanged: (value) =>
-                              uctrl.message.value = value ?? '',
-                        ),
-                        Inputable('bio', initValue: data.bio, maxLines: 3),
-                        _Suggestion(data.location),
-                        GroupedOptions<Gender>(
-                          'gender',
-                          icon: Icons.group_outlined,
-                          initValue: data.gender,
-                          options: Gender.values.map((gender) {
-                            return FormBuilderFieldOption(
-                              value: gender,
-                              child: Text(toCapitalize(gender.name)),
-                            );
-                          }).toList(),
-                        ),
-                        Inputable(
-                          'website',
-                          initValue: data.website,
-                          keyboardType: TextInputType.url,
-                        ),
-                        DatedPicker(
-                          'birthdate',
-                          icon: Icons.calendar_month_outlined,
-                          lable: 'Birthdata',
-                          initValue: data.birthdate,
-                        ),
-                      ],
-                    ),
+                SliverToBoxAdapter(child: const SizedBox(height: 48)),
+                SliverToBoxAdapter(
+                  child: DataForm(
+                    _kf,
+                    scrollable: false,
+                    autovalidate: AutovalidateMode.onUserInteraction,
+                    children: [
+                      Inputable(
+                        'name',
+                        icon: Icons.person,
+                        initValue: item.name,
+                        hint: 'Name cannot be blank',
+                        maxLength: 50,
+                        onChanged: (value) => uctrl.message.value = value ?? '',
+                      ),
+                      Inputable('bio', initValue: item.bio, maxLines: 3),
+                      _Suggestion(item.location),
+                      GroupedOptions<Gender>(
+                        'gender',
+                        icon: Icons.group_outlined,
+                        initValue: item.gender,
+                        options: Gender.values.map((gender) {
+                          return FormBuilderFieldOption(
+                            value: gender,
+                            child: Text(toCapitalize(gender.name)),
+                          );
+                        }).toList(),
+                      ),
+                      Inputable(
+                        'website',
+                        initValue: item.website,
+                        keyboardType: TextInputType.url,
+                      ),
+                      DatedPicker(
+                        'birthdate',
+                        icon: Icons.calendar_month_outlined,
+                        lable: 'Birthdate',
+                        initValue: item.birthdate,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
-      );
+          ),
+        );
+      });
     });
   }
 
@@ -273,67 +269,65 @@ class _SuggestionState extends State<_Suggestion> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return DirectionY(
-      children: [
-        Inputable(
-          'location',
-          controller: _location,
-          icon: Icons.location_on_outlined,
-          onChanged: (v) => _onChanged(v ?? ''),
-        ),
+  Widget build(BuildContext _) => DirectionY(
+    children: [
+      Inputable(
+        'location',
+        controller: _location,
+        icon: Icons.location_on_outlined,
+        onChanged: (v) => _onChanged(v ?? ''),
+      ),
 
-        const SizedBox(height: 6),
-        ValueListenableBuilder(
-          valueListenable: _suggestions,
-          builder: (_, items, child) {
-            if (items.isEmpty && !_loading) return const SizedBox.shrink();
+      const SizedBox(height: 6),
+      ValueListenableBuilder(
+        valueListenable: _suggestions,
+        builder: (_, items, child) {
+          if (items.isEmpty && !_loading) return const SizedBox.shrink();
 
-            return Container(
-              constraints: const BoxConstraints(maxHeight: 260),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: const [
-                  BoxShadow(
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                    color: Colors.black12,
+          return Container(
+            constraints: const BoxConstraints(maxHeight: 260),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: const [
+                BoxShadow(
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                  color: Colors.black12,
+                ),
+              ],
+            ),
+            child: _loading
+                ? const AnimatedLoader(cupertino: true)
+                : ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: items.length,
+                    separatorBuilder: (_, idx) => const Divider(height: 1),
+                    itemBuilder: (_, i) {
+                      final item = items[i];
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          item.primary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: item.secondary.isEmpty
+                            ? null
+                            : Text(
+                                item.secondary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                        onTap: () => _selected(item),
+                      );
+                    },
                   ),
-                ],
-              ),
-              child: _loading
-                  ? const AnimatedLoader(cupertino: true)
-                  : ListView.separated(
-                      padding: EdgeInsets.zero,
-                      itemCount: items.length,
-                      separatorBuilder: (_, idx) => const Divider(height: 1),
-                      itemBuilder: (_, i) {
-                        final item = items[i];
-                        return ListTile(
-                          dense: true,
-                          title: Text(
-                            item.primary,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: item.secondary.isEmpty
-                              ? null
-                              : Text(
-                                  item.secondary,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                          onTap: () => _selected(item),
-                        );
-                      },
-                    ),
-            );
-          },
-        ),
-      ],
-    );
-  }
+          );
+        },
+      ),
+    ],
+  );
 
   @override
   void dispose() {

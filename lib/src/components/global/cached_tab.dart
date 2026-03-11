@@ -13,7 +13,7 @@ class CachedTab<T extends HasAttributes> extends StatefulWidget {
   final String keyId;
   final Cacher<T> cache;
   final ICachedController<T> controller;
-  final bool isGrid, autoLoad, isBreak, scrollable;
+  final bool grid, autoLoad, scrollable;
 
   final Load<T> onInit;
   final Load<T> onMore;
@@ -34,10 +34,9 @@ class CachedTab<T extends HasAttributes> extends StatefulWidget {
     this.onRefresh,
     required this.controller,
     required this.builder,
-    this.isGrid = false,
+    this.grid = false,
     this.autoLoad = true,
     this.keyId = '',
-    this.isBreak = false,
     this.scrollable = true,
     this.message = 'No data available',
     this.children = const [],
@@ -50,81 +49,84 @@ class CachedTab<T extends HasAttributes> extends StatefulWidget {
 class _CachedTabState<T extends HasAttributes> extends State<CachedTab<T>> {
   @override
   void initState() {
-    if (widget.autoLoad) _loadInit();
+    if (widget.autoLoad) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    }
     super.initState();
   }
 
-  Future<void> _loadInit() async {
-    // Use addPostFrameCallback instead of microtask for better timing
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+  void _load([bool retry = false]) {
+    final init = widget.onInit;
+    final ctrl = widget.controller;
 
-      widget.controller.loadStart(
-        fetch: widget.onInit,
-        apply: (items) => widget.cache.set(items),
-        onError: () => _showError('Failed to load data'),
-      );
-    });
-  }
+    if (retry) {
+      ctrl.retry(fetch: init, apply: (items) => _apply(items, false));
+      return;
+    }
 
-  Future<void> _handleMore() async {
-    await widget.controller.loadMore(
-      fetch: widget.onMore,
-      apply: (items) => widget.cache.append(items),
-      onError: () => _showError('Failed to load more'),
+    ctrl.loadStart(
+      fetch: init,
+      apply: (items) => _apply(items, false),
+      onError: () => _showError('Failed to load data'),
     );
   }
 
-  Future<void> _handleRefresh() async {
-    await widget.controller.loadLatest(
+  AsWait _handler([bool more = true]) {
+    final ctrl = widget.controller;
+    if (more) {
+      return ctrl.loadMore(
+        fetch: widget.onMore,
+        apply: (items) => _apply(items),
+        onError: () => _showError('Failed to load more'),
+      );
+    }
+
+    return ctrl.loadLatest(
       fetch: widget.onRefresh!,
-      apply: (items) => widget.cache.set(items),
+      apply: (items) => _apply(items, false),
       onError: () => _showError('Failed to refresh'),
     );
   }
 
-  Future<void> _handleRetry() async {
-    await widget.controller.retry(
-      fetch: widget.onInit,
-      apply: (items) => widget.cache.set(items),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final ctrl = widget.controller;
-      final items = widget.cache;
+  Widget build(BuildContext _) => Obx(() {
+    final ctrl = widget.controller;
+    final items = widget.cache;
 
-      return ItemsBuilder(
-        // Scroll
-        scroller: widget.scroller,
-        scrollable: widget.scrollable,
+    return ItemsBuilder(
+      // Scroll
+      scroller: widget.scroller,
+      scrollable: widget.scrollable,
 
-        // State
-        keyId: widget.keyId,
-        isGrid: widget.isGrid,
-        isBreak: widget.isBreak,
-        loading: ctrl.anyLoading,
-        loadingNext: ctrl.loadingMore.value,
+      // State
+      grid: widget.grid,
+      keyId: widget.keyId,
+      loading: ctrl.anyLoading,
+      loadingNext: ctrl.loadingMore.value,
 
-        // Data
-        counter: items.length,
-        isEmpty: items.isEmpty,
-        builder: (ctx, idx) => widget.builder(items[idx]),
+      // Data
+      counter: items.length,
+      nil: items.nil,
+      builder: (_, idx) => widget.builder(items[idx]),
 
-        // Empty and error state
-        hasError: ctrl.error.value,
-        message: widget.message,
+      // Empty and error state
+      error: ctrl.error.value,
+      message: widget.message,
 
-        // Callbacks
-        onMore: _handleMore,
-        onRefresh: widget.onRefresh != null ? _handleRefresh : null,
-        onRetry: _handleRetry,
+      // Callbacks
+      onMore: _handler,
+      onRetry: () => _load(true),
+      onRefresh: widget.onRefresh != null ? () => _handler(false) : null,
 
-        children: widget.children,
-      );
-    });
+      children: widget.children,
+    );
+  });
+
+  void _apply(List<T> items, [bool more = true]) {
+    final cached = widget.cache;
+    if (more) return cached.append(items);
+
+    return cached.set(items);
   }
 
   void _showError(String title) {

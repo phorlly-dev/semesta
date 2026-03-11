@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class OccurredError extends StatelessWidget {
   final VoidCallback? onRetry;
@@ -13,7 +13,7 @@ class OccurredError extends StatelessWidget {
       alignment: Alignment.center,
       mainAlignment: MainAxisAlignment.center,
       crossAlignment: CrossAxisAlignment.center,
-      padding: EdgeInsets.symmetric(horizontal: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16),
       children: [
         Text(
           message ?? 'Something when wrong!',

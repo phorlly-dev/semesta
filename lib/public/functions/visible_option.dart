@@ -3,7 +3,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class VisibleOption {
   final BuildContext _context;

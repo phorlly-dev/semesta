@@ -3,66 +3,65 @@ import 'package:go_router/go_router.dart';
 import 'package:semesta/app/models/author.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/date_time_extension.dart';
-import 'package:semesta/public/extensions/model_extension.dart';
-import 'package:semesta/public/helpers/audit_view.dart';
+import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
+import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/follow_button.dart';
-import 'package:semesta/src/widgets/sub/animated_count.dart';
-import 'package:semesta/src/widgets/sub/animated_button.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_count.dart';
+import 'package:semesta/src/widgets/extra/animated_button.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class ProfileInfo extends StatelessWidget {
-  final StatusView _status;
+  final Author _user;
   final CountState _count;
-  const ProfileInfo(this._count, this._status, {super.key});
+  const ProfileInfo(this._count, this._user, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final user = _status.author;
-    final iFollow = _status.iFollow;
-    final authed = _status.authed;
+    final uid = _user.id;
+    final authed = pctrl.currentedUser(uid);
 
-    return Stack(
-      clipBehavior: Clip.none,
+    return StackedOverlap(
+      clip: Clip.none,
+      nextChild: _AuthorInfo(_user, _count),
       children: [
-        // White background for content
-        _AuthorInfo(user, _count),
-
-        // Edit / Follow button
         Positioned(
           right: 8,
           child: authed
               ? AnimatedButton(
                   label: 'Edit Profile',
-                  onPressed: () async {
-                    await context.openById(routes.edit, user.id);
-                  },
+                  onPressed: () => context.openById(routes.edit, uid),
                 )
-              : FollowButton(
-                  _status.chekedFollow,
-                  onPressed: () {
-                    if (iFollow) {
-                      context.dialog(
-                        title: 'Unfollow ${user.name}?',
-                        children: [Text(unfollow)],
-                        onConfirm: () {
-                          _status.toggle();
-                          context.pop();
-                          actrl.toggleFollow(_status);
-                        },
-                        label: 'Unfollow',
-                        icon: Icons.person_remove_sharp,
-                        color: context.primary,
-                      );
-                    } else {
-                      _status.toggle();
-                      actrl.toggleFollow(_status);
-                    }
-                  },
+              : FollowBuilder(
+                  uid,
+                  (context, _, status) => FollowButton(
+                    status.action,
+                    onPressed: () {
+                      if (status.iFollow) {
+                        context.dialog(
+                          title: CombinedText(
+                            primary: 'Unfollow',
+                            secondary: '${_user.uname}?',
+                          ),
+                          children: [Text(unfollow)],
+                          onConfirm: () {
+                            context.pop();
+                            actrl.toggleFollow(uid);
+                          },
+                          labelBtn: 'Unfollow',
+                          iconBtn: Icons.person_remove_sharp,
+                          color: context.onSurface,
+                        );
+                      } else {
+                        actrl.toggleFollow(uid);
+                      }
+                    },
+                  ),
                 ),
         ),
       ],
@@ -83,52 +82,27 @@ class _AuthorInfo extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
-    return DirectionY(
-      margin: const EdgeInsets.fromLTRB(16, 32, 12, 8),
-      children: [
-        DisplayName(_user.name, maxChars: 32),
-        Username(_user.uname, maxChars: 36),
-        const SizedBox(height: 12),
+  Widget build(BuildContext _) => DirectionY(
+    margin: const EdgeInsets.fromLTRB(16, 32, 12, 8),
+    children: [
+      DisplayName(_user.name, maxChars: 32),
+      Username(_user.uname, maxChars: 36),
+      const SizedBox(height: 12),
 
-        if (_user.bio.isNotEmpty) ...[
-          Bio(_user.bio, profiled: true),
-          const SizedBox(height: 8),
-        ],
-        Wrap(spacing: 12, runSpacing: 6, children: _metaItems),
-
-        const SizedBox(height: 12),
-        DirectionX(spacing: 12, children: _countItems(context)),
+      if (_user.bio.isNotEmpty) ...[
+        Bio(_user.bio, profiled: true),
+        const SizedBox(height: 8),
       ],
-    );
-  }
+      Wrap(spacing: 12, runSpacing: 6, children: _metaItems),
 
-  List<Widget> _countItems(BuildContext context) => [
-    AnimatedCount(
-      _user.follows.i,
-      kind: FeedKind.following,
-      onTap: () async {
-        await context.openFollow(
-          routes.friendship,
-          _user.id,
-          name: _user.name,
-          idx: 1,
-        );
-      },
-    ),
+      const SizedBox(height: 12),
+      DirectionX(spacing: 12, children: _countItems),
+    ],
+  );
 
-    AnimatedCount(
-      _user.follows.u,
-      kind: FeedKind.follower,
-      onTap: () async {
-        await context.openFollow(
-          routes.friendship,
-          _user.id,
-          name: _user.name,
-          idx: 0,
-        );
-      },
-    ),
+  List<Widget> get _countItems => [
+    _countState(),
+    _countState(false),
 
     if (_state.value > 0) AnimatedCount(_state.value, kind: _state.kind),
   ];
@@ -155,4 +129,25 @@ class _AuthorInfo extends StatelessWidget {
     if (_user.gender != Gender.other)
       MetaItem(Icons.group, toCapitalize(_user.gender.name)),
   ];
+
+  Widget _countState([bool i = true]) {
+    final uid = _user.id;
+    return FollowBuilder(uid, (context, stats, _) {
+      final index = i ? 1 : 0;
+      final value = i ? stats.iFollow : stats.uFollow;
+      final type = i ? FeedKind.following : FeedKind.follower;
+      return AnimatedCount(
+        value,
+        kind: type,
+        onTap: () async {
+          await context.openFollow(
+            routes.friendship,
+            uid,
+            name: _user.name,
+            idx: index,
+          );
+        },
+      );
+    });
+  }
 }

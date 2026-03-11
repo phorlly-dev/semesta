@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/functions/logger.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
 
 class CopyText extends StatelessWidget {
   final String _data;
@@ -14,8 +14,8 @@ class CopyText extends StatelessWidget {
     return GestureDetector(
       child: DirectionX(
         spacing: 8,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        size: MainAxisSize.min,
+        crossAlignment: CrossAxisAlignment.center,
         children: [
           Text(_data),
           Icon(Icons.copy, size: 16, color: Colors.grey),

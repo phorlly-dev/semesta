@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 typedef DBuilder = Widget Function(double min, double max, double shrink);
 
-class Delegate extends SliverPersistentHeaderDelegate {
+class SamepleDelegate extends SliverPersistentHeaderDelegate {
   final bool rebuild;
   final double min, max;
   final DBuilder builder;
-  const Delegate({
+  const SamepleDelegate({
     this.rebuild = false,
-    this.min = 0,
-    this.max = 0,
+    this.min = kToolbarHeight,
+    this.max = kToolbarHeight,
     required this.builder,
   });
 
@@ -27,5 +27,5 @@ class Delegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => max;
 
   @override
-  bool shouldRebuild(covariant Delegate oldDelegate) => rebuild;
+  bool shouldRebuild(covariant SamepleDelegate oldDelegate) => rebuild;
 }

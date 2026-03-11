@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/global/animated_card.dart';
-import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
+import 'package:semesta/src/components/layout/bar_sliver.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/partials/comments_list_view.dart';
 import 'package:semesta/src/partials/post_detail.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class PostDetailsPage extends StatelessWidget {
   final String _pid;
@@ -25,14 +25,11 @@ class PostDetailsPage extends StatelessWidget {
           content: CommentsListView(
             _pid,
             children: [
-              AppNavBarSliver(middle: Text('Post details'), pinned: true),
+              TopBarSliver(middle: Text('Post details'), pinned: true),
 
-              SliverPadding(
-                padding: EdgeInsetsGeometry.only(bottom: 8),
-                sliver: SliverToBoxAdapter(child: const BreakSection()),
-              ),
+              SliverToBoxAdapter(child: const SizedBox(height: 8)),
 
-              SliverToBoxAdapter(child: SyncPostDetail(snapshot.data!)),
+              SliverToBoxAdapter(child: PostDetail(snapshot.data!)),
             ],
           ),
           footer: DirectionY(

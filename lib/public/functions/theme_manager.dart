@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:get/get_utils/src/extensions/export.dart';
-import 'package:semesta/public/utils/share_storage.dart';
-import 'package:semesta/public/utils/type_def.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class ThemeManager with ChangeNotifier {
-  static const _key = "app_theme_mode";
-  final _prefs = ShareStorage();
+  final _key = "app_theme_mode";
+  final _box = Hive.box<String>('settings');
 
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
 
   ThemeManager() {
-    _loadTheme();
-  }
+    final stored = _box.get(_key, defaultValue: 'system');
+    switch (stored) {
+      case 'light':
+        _themeMode = ThemeMode.light;
+        break;
 
-  AsWait _loadTheme() async {
-    final stored = _prefs.get(_key);
+      case 'dark':
+        _themeMode = ThemeMode.dark;
+        break;
 
-    if (stored == 'light') {
-      _themeMode = ThemeMode.light;
-    } else if (stored == 'dark') {
-      _themeMode = ThemeMode.dark;
-    } else {
-      _themeMode = ThemeMode.system;
+      default:
+        _themeMode = ThemeMode.system;
     }
 
     notifyListeners();
@@ -34,13 +33,13 @@ class ThemeManager with ChangeNotifier {
       _themeMode = context.isDarkMode ? ThemeMode.light : ThemeMode.dark;
     } else {
       // Flip between explicit light/dark
-      _themeMode = (_themeMode == ThemeMode.dark)
+      _themeMode = _themeMode == ThemeMode.dark
           ? ThemeMode.light
           : ThemeMode.dark;
     }
 
     // SAVE to prefs
-    await _prefs.set(_key, _themeMode.name); // "light" / "dark"
+    await _box.put(_key, _themeMode.name); // "light" / "dark"
 
     notifyListeners();
   }

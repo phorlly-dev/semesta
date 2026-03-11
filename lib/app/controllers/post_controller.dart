@@ -17,7 +17,7 @@ class PostController extends IFeedController with ICachedHelper {
     final post = await loadFeed(feed.id);
     if (post == null) return;
 
-    state.insert(0, FeedView(post, rid: rowId, uid: currentUid, created: now));
+    state.insert(0, FeedView(post, rid: rowId, uid: currentUid));
     state.refresh();
   }
 
@@ -28,11 +28,6 @@ class PostController extends IFeedController with ICachedHelper {
     metaFor(key).dirty = true; // next switch triggers refill
     state.refresh(); // notify RxList
   }
-
-  // void invalidate(String key) {
-  //   stateFor(key).clear(); // same RxList instance => Obx rebuild
-  //   metaFor(key).dirty = true; // next switch triggers refill
-  // }
 
   AsWait save(Feed model, [List<AssetEntity> files = const []]) {
     return handleAsync(() async {
@@ -47,15 +42,14 @@ class PostController extends IFeedController with ICachedHelper {
 
   AsWait saveChange(Feed model) => handleAsync(() async {
     await prepo.modifyPost(model);
-    editCached(model, currentUid, this);
+    editCached(model, currentUid);
     CustomToast.info('Post updated.!');
   });
 
   AsWait remove(Feed model) => handleAsync(() async {
     await prepo.destroyPost(model);
-    // await deleteMediaFiles(model.media);
 
-    clearCached(model, currentUid, this);
+    clearCached(model, currentUid);
     CustomToast.success('Post deleted!');
   });
 }

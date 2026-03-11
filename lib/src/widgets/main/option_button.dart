@@ -38,6 +38,7 @@ class OptionButton extends StatelessWidget {
           );
 
     return ListTile(
+      dense: true,
       contentPadding: padding,
       leading: iconWidget,
       title: Text(_label, style: style ?? context.bl),

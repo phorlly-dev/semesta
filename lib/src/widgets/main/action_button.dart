@@ -3,7 +3,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/functions/format_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
 
 class ActionButton extends StatefulWidget {
   final dynamic icon;
@@ -84,7 +84,7 @@ class _ActionButtonState extends State<ActionButton>
             }
           : null,
       child: DirectionX(
-        mainAxisSize: MainAxisSize.min,
+        size: MainAxisSize.min,
         children: [
           AnimatedScale(
             scale: _scale,
@@ -98,19 +98,38 @@ class _ActionButtonState extends State<ActionButton>
 
           if (widget.label != null) ...[
             const SizedBox(width: 6),
-            Text(
-              widget.label is int
-                  ? (widget.label > 0 ? toCount(widget.label ?? 0) : '')
-                  : widget.label,
-              style: TextStyle(
-                color: widget.textColor ?? context.hint,
-                fontSize: widget.textSize,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            widget.active ? _label : _labelText,
           ],
         ],
       ),
     );
   }
+
+  Widget get _label => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 250),
+    transitionBuilder: (child, animation) {
+      final offsetAnimation = Tween<Offset>(
+        begin: Offset(0, widget.active ? 1 : -1),
+        end: Offset.zero,
+      ).animate(animation);
+
+      return SlideTransition(
+        position: offsetAnimation,
+        child: FadeTransition(opacity: animation, child: child),
+      );
+    },
+    child: _labelText,
+  );
+
+  Widget get _labelText => Text(
+    widget.label is int
+        ? (widget.label > 0 ? toCount(widget.label ?? 0) : '')
+        : widget.label,
+    key: ValueKey(widget.label),
+    style: TextStyle(
+      color: widget.textColor ?? context.hint,
+      fontSize: widget.textSize,
+      fontWeight: FontWeight.w500,
+    ),
+  );
 }

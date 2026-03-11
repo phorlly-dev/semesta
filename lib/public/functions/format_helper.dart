@@ -1,3 +1,4 @@
+import 'package:semesta/public/extensions/integer_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 
 DateTime syncDate([DateTime? date, bool isLocal = true]) {
@@ -8,24 +9,4 @@ DateTime syncDate([DateTime? date, bool isLocal = true]) {
   return isLocal ? local : utc;
 }
 
-String toCount(int count) {
-  String formatted;
-  if (count >= 1000000000) {
-    formatted = (count / 1000000000).toStringAsFixed(1);
-    return formatted.endsWith('.0')
-        ? '${formatted.split('.').first}B'
-        : '${formatted}B';
-  } else if (count >= 1000000) {
-    formatted = (count / 1000000).toStringAsFixed(1);
-    return formatted.endsWith('.0')
-        ? '${formatted.split('.').first}M'
-        : '${formatted}M';
-  } else if (count >= 1000) {
-    formatted = (count / 1000).toStringAsFixed(1);
-    return formatted.endsWith('.0')
-        ? '${formatted.split('.').first}K'
-        : '${formatted}K';
-  } else {
-    return count.toString();
-  }
-}
+String toCount(int count) => count.format;

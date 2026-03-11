@@ -16,15 +16,15 @@ import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/src/components/composer/hashtag_panel.dart';
 import 'package:semesta/src/components/composer/mention_panel.dart';
 import 'package:semesta/src/components/composer/post_composer.dart';
-import 'package:semesta/src/components/layout/nav_bar_sliver.dart';
+import 'package:semesta/src/components/layout/bar_sliver.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/grouped_actions.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/animated_button.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/animated_button.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class GenericComposer extends StatefulWidget {
   final Feed? parent;
@@ -144,7 +144,7 @@ class _GenericComposerState extends State<GenericComposer> {
                 );
               },
               children: [
-                AppNavBarSliver(
+                TopBarSliver(
                   pinned: true,
                   middle: Text(_action.getTitle),
                   end: AnimatedButton(
@@ -156,7 +156,7 @@ class _GenericComposerState extends State<GenericComposer> {
                     textColor: Colors.white,
                   ),
                 ),
-                SliverToBoxAdapter(child: const BreakSection()),
+
                 SliverToBoxAdapter(child: const SizedBox(height: 8)),
               ],
             ),

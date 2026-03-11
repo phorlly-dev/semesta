@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/app/models/feed.dart';
-import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/utils/type_def.dart';
 
 class VisibleToPost {
   final String label;
@@ -111,57 +109,4 @@ class MediaSource {
   factory MediaSource.asset(String assetPath) {
     return MediaSource._(MediaSourceType.asset, assetPath);
   }
-}
-
-enum Follow { follow, followBack, following }
-
-class FollowState {
-  final Follow type;
-  final String label;
-  final Color background, foreground;
-  const FollowState._(this.type, this.label, this.background, this.foreground);
-
-  factory FollowState.render(BuildContext context, Follow type) {
-    return switch (type) {
-      Follow.follow => FollowState._(
-        Follow.follow,
-        'Follow',
-        context.primary,
-        context.colors.onPrimary,
-      ),
-      Follow.followBack => FollowState._(
-        Follow.follow,
-        'Follow back',
-        context.secondary,
-        context.scaffold,
-      ),
-      Follow.following => FollowState._(
-        Follow.follow,
-        'Following',
-        Colors.transparent,
-        context.primary,
-      ),
-    };
-  }
-}
-
-class ProfileMeta {
-  final String location;
-  final String website;
-  final DateTime? birthdate;
-  final DateTime? joined;
-  const ProfileMeta(this.location, this.website, {this.birthdate, this.joined});
-}
-
-class LocationSuggestion {
-  final String primary; // e.g. "Los Angeles"
-  final String secondary; // e.g. "CA, United States"
-  final String? placeId; // optional (Google / Mapbox)
-  const LocationSuggestion(this.primary, this.secondary, {this.placeId});
-}
-
-class ParsedText {
-  final AsList hashtags;
-  final AsList mentions;
-  const ParsedText(this.hashtags, this.mentions);
 }

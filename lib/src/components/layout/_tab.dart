@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/layout/tab_bar.dart';
 
+typedef TabBuilder = Widget Function(TabController ctrl, AppTabBar tab);
+
 class TabLayout extends StatefulWidget {
   final int index;
   final AsList tabs;
   final bool scrollable;
   final ValueChanged<int>? onTap;
   final TabAlignment? tabAlignment;
-  final Defox<TabController, AppTabBar, Widget> builder;
+  final TabBuilder builder;
   const TabLayout({
     super.key,
     this.index = 0,
@@ -38,16 +40,16 @@ class _TabLayoutState extends State<TabLayout>
 
   @override
   void initState() {
+    super.initState();
     _ctrl = TabController(
       vsync: this,
       length: _tabs.length,
       initialIndex: widget.index,
     );
-    super.initState();
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder.call(_ctrl, _tabBar);
+  Widget build(BuildContext _) => widget.builder.call(_ctrl, _tabBar);
 
   @override
   void dispose() {

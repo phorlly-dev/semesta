@@ -4,14 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/extensions/controller_extension.dart';
 import 'package:semesta/public/functions/media_saving.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/components/post/actions_bar.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
 import 'package:sn_progress_dialog/progress_dialog.dart';
 
 // AIzaSyBM_V7DErwuC6Nk7EsDpG2Eupbmn7wNggc
@@ -98,7 +97,7 @@ class _ImagedPreviewState extends State<ImagedPreview> {
                   left: 0,
                   right: 0,
                   child: DirectionX(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       _media.length,
                       (index) => Container(
@@ -124,7 +123,7 @@ class _ImagedPreviewState extends State<ImagedPreview> {
                       horizontal: 12,
                       vertical: 8,
                     ),
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _CircleButton(
                         Icons.close,
@@ -173,33 +172,26 @@ class _ImagedPreviewState extends State<ImagedPreview> {
           if (!snapshot.hasData) return const SizedBox.shrink();
 
           final data = snapshot.data!;
-          return StreamBuilder(
-            stream: actrl.actions$(data),
-            builder: (_, snapshot) {
-              if (!snapshot.hasData) return const SizedBox.shrink();
-
-              return ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(12),
-                      ),
-                    ),
-                    child: ActionsBar(
-                      snapshot.data!,
-                      start: 24,
-                      end: 24,
-                      top: 24,
-                      bottom: 32,
-                      color: Colors.white,
-                    ),
+          return ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
                   ),
                 ),
-              );
-            },
+                child: ActionsBar(
+                  data,
+                  start: 24,
+                  end: 24,
+                  top: 24,
+                  bottom: 32,
+                  color: Colors.white,
+                ),
+              ),
+            ),
           );
         },
       ),

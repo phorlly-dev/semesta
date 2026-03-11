@@ -14,26 +14,25 @@ dependencies:
         sdk: flutter
 
     # Use with the CupertinoIcons class for iOS style icons.
-    cupertino_icons:
-    firebase_core:
     get:
     go_router:
+    firebase_core:
     firebase_auth:
+    # cupertino_icons:
     cloud_firestore:
     firebase_storage:
-    firebase_messaging:
-    firebase_analytics:
+    # firebase_messaging:
+    # firebase_analytics:
     cached_network_image:
     # connectivity_plus: ^7.0.0
     video_player:
-    flutter_native_splash:
+    # flutter_native_splash:
     logger:
     file_picker:
     google_sign_in:
     flutter_screenutil:
     firebase_crashlytics:
-    onesignal_flutter:
-    shared_preferences:
+    # onesignal_flutter:
     provider:
     # flutter_facebook_auth:
     form_builder_validators:
@@ -62,7 +61,7 @@ dependencies:
     cloud_functions:
     algolia_helper_flutter:
     infinite_scroll_pagination:
-    cloud_firestore_platform_interface: ^7.0.6
+    hive_flutter:
 
 dev_dependencies:
     flutter_launcher_icons:

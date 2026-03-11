@@ -33,17 +33,13 @@ class PostComposer extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return ListScrollable(
-      children: [
-        ...children,
-        SliverPadding(
-          padding: EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          sliver: SliverToBoxAdapter(child: _editor),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext _) => ListScrollable(
+    children: [
+      ...children,
+      SliverToBoxAdapter(child: const SizedBox(height: 8)),
+      SliverToBoxAdapter(child: _editor),
+    ],
+  );
 
   Widget get _editor {
     final hasParent = parent.notNil;

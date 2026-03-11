@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/utils/delegate.dart';
+import 'package:semesta/public/utils/sameple_delegate.dart';
 import 'package:semesta/src/components/layout/tab_bar.dart';
 
 class TabSliver extends StatelessWidget {
@@ -15,17 +15,19 @@ class TabSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = _tabBar.preferredSize.height;
     return SliverPersistentHeader(
       pinned: pinned,
       floating: floating,
-      delegate: Delegate(
-        builder: (min, max, shrink) => Material(
-          color: context.scaffold,
+      delegate: SamepleDelegate(
+        rebuild: true,
+        builder: (_, _, shrink) => Material(
+          color: context.card,
           elevation: shrink > 0 ? 2 : 0,
           child: _tabBar,
         ),
-        min: _tabBar.preferredSize.height,
-        max: _tabBar.preferredSize.height,
+        min: size,
+        max: size,
       ),
     );
   }

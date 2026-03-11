@@ -1,145 +1,125 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/date_time_extension.dart';
-import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/widgets/main/action_button.dart';
-import 'package:semesta/src/widgets/sub/animated_count.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/direction_x.dart';
-import 'package:semesta/src/widgets/sub/direction_y.dart';
+import 'package:semesta/src/widgets/extra/animated_count.dart';
+import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/direction_y.dart';
 
 class FooterSection extends StatelessWidget {
-  final ActionsView _actions;
-  final DateTime? created;
-  const FooterSection(this._actions, {super.key, this.created});
+  final Feed _feed;
+  const FooterSection(this._feed, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final has =
-        _actions.repost > 0 ||
-        _actions.quote > 0 ||
-        _actions.favorite > 0 ||
-        _actions.bookmark > 0;
-    final padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+  Widget build(BuildContext _) {
+    final padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8);
 
-    return DirectionY(
-      children: [
-        AnimatedBuilder(
-          animation: _actions,
-          builder: (_, child) => DirectionY(
+    return ReactionBuilder(_feed, (context, stats, status) {
+      final iSave = status.iSave;
+      final iLike = status.iLike;
+      final iRepost = status.iRepost;
+
+      final view = stats.view;
+      final repost = stats.repost;
+      final like = stats.like;
+      final save = stats.save;
+      final quote = stats.quote;
+
+      final has = repost > 0 || quote > 0 || like > 0 || save > 0;
+
+      return DirectionY(
+        children: [
+          DirectionY(
             children: [
               DirectionX(
                 spacing: 4,
                 padding: padding,
                 children: [
                   Text(
-                    '${created?.format('h:mm a · dd MMMM yyyy')}',
+                    '${_feed.createdAt?.format('h:mm a · dd MMMM yyyy')}',
                     style: TextStyle(color: context.outline),
                   ),
 
-                  if (_actions.view > 0) ...[
+                  if (view > 0) ...[
                     Text('·', style: TextStyle(color: context.outline)),
 
-                    AnimatedCount(
-                      _actions.view,
-                      kind: FeedKind.view,
-                      detailed: true,
-                    ),
+                    AnimatedCount(view, kind: FeedKind.view, detailed: true),
                   ],
                 ],
               ),
               const BreakSection(),
 
-              if (has) ...[
-                DirectionX(
-                  spacing: 12,
-                  padding: padding,
-                  children: [
-                    if (_actions.repost > 0)
-                      AnimatedCount(
-                        _actions.repost,
-                        kind: FeedKind.repost,
-                        onTap: () {},
-                      ),
+              DirectionX(
+                spacing: 12,
+                padding: padding,
+                children: [
+                  if (repost > 0)
+                    AnimatedCount(repost, kind: FeedKind.repost, onTap: () {}),
 
-                    if (_actions.quote > 0)
-                      AnimatedCount(
-                        _actions.quote,
-                        kind: FeedKind.quote,
-                        onTap: () {},
-                      ),
+                  if (quote > 0)
+                    AnimatedCount(quote, kind: FeedKind.quote, onTap: () {}),
 
-                    if (_actions.favorite > 0)
-                      AnimatedCount(_actions.favorite, kind: FeedKind.like),
+                  if (like > 0) AnimatedCount(like, kind: FeedKind.like),
 
-                    if (_actions.bookmark > 0)
-                      AnimatedCount(_actions.bookmark, kind: FeedKind.save),
-                  ],
-                ),
+                  if (save > 0) AnimatedCount(save, kind: FeedKind.save),
+                ],
+              ),
 
-                const BreakSection(),
-              ],
+              if (has) const BreakSection(),
 
               DirectionX(
                 padding: padding,
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   // Comment
                   ActionButton(
                     icon: 'comment.png',
-                    onPressed: () async {
-                      await context.openById(routes.comment, _actions.pid);
-                    },
+                    onPressed: () => context.openById(routes.comment, _feed.id),
                   ),
 
                   // Repost
                   ActionButton(
                     icon: Icons.autorenew_rounded,
-                    iconColor: _actions.reposted ? Colors.redAccent : null,
-                    active: _actions.reposted,
-                    onPressed: () => context.openRepost(_actions),
+                    iconColor: iRepost ? Colors.redAccent : null,
+                    active: iRepost,
+                    onPressed: () => context.openRepost(_feed, iRepost),
                   ),
 
                   // Like
                   ActionButton(
-                    icon: _actions.favorited
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    active: _actions.favorited,
-                    iconColor: _actions.favorited ? Colors.redAccent : null,
-                    onPressed: () {
-                      _actions.toggleFavorite();
-                      actrl.toggleFavorite(_actions);
-                    },
+                    icon: iLike ? Icons.favorite : Icons.favorite_border,
+                    active: iLike,
+                    iconColor: iLike ? Colors.redAccent : null,
+                    onPressed: () => actrl.toggleFavorite(_feed, iLike),
                   ),
 
                   ActionButton(
-                    icon: _actions.bookmarked
+                    icon: iSave
                         ? Icons.bookmark
                         : Icons.bookmark_border_rounded,
-                    iconColor: _actions.bookmarked ? Colors.blueAccent : null,
-                    active: _actions.bookmarked,
-                    onPressed: () {
-                      _actions.toggleBookmark();
-                      actrl.toggleBookmark(_actions);
-                    },
+                    iconColor: iSave ? Colors.blueAccent : null,
+                    active: iSave,
+                    onPressed: () => actrl.toggleBookmark(_feed, iSave),
                   ),
 
                   // Share
                   ActionButton(
                     icon: 'share.png',
-                    onPressed: () => context.openShare(_actions),
+                    onPressed: () => context.openShare(_feed, iSave),
                   ),
                 ],
               ),
             ],
           ),
-        ),
 
-        const BreakSection(),
-      ],
-    );
+          const BreakSection(),
+        ],
+      );
+    });
   }
 }

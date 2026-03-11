@@ -4,6 +4,8 @@ import 'package:semesta/public/functions/logger.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
+enum PagedType { start, more, end }
+
 typedef Fetch<T> = Def<List<T>>;
 typedef Apply<T> = ValueChanged<List<T>>;
 
@@ -11,8 +13,9 @@ abstract mixin class ICachedController<T> {
   final loading = false.obs;
   final loadingMore = false.obs;
   final refreshing = false.obs;
-  final hasMore = true.obs;
   final error = Rxn<String>();
+
+  final _hasMore = true.obs;
 
   /// Initial load or refresh from start
   AsWait loadStart({
@@ -30,7 +33,7 @@ abstract mixin class ICachedController<T> {
       final items = await fetch();
 
       apply(items);
-      hasMore.value = items.length >= pageSize;
+      _hasMore.value = items.length >= pageSize;
       onSuccess?.call();
     } catch (e, stack) {
       error.value = e.toString();
@@ -49,7 +52,7 @@ abstract mixin class ICachedController<T> {
     VoidCallback? onSuccess,
     VoidCallback? onError,
   }) async {
-    if (loadingMore.value || !hasMore.value || loading.value) return;
+    if (loadingMore.value || !_hasMore.value || loading.value) return;
 
     loadingMore.value = true;
     error.value = null;
@@ -57,17 +60,17 @@ abstract mixin class ICachedController<T> {
       final sw = Stopwatch()..start();
       final items = await fetch();
       if (items.isEmpty) {
-        hasMore.value = false;
+        _hasMore.value = false;
         return;
       }
 
       final elapsed = sw.elapsedMilliseconds;
       if (elapsed < 300) {
-        await Wait.delayed(Duration(milliseconds: 300 - elapsed));
+        await Wait<int>.delayed(Duration(milliseconds: 300 - elapsed));
       }
 
       apply(items);
-      hasMore.value = items.length >= pageSize;
+      _hasMore.value = items.length >= pageSize;
       onSuccess?.call();
     } catch (e, stack) {
       error.value = e.toString();
@@ -115,16 +118,16 @@ abstract mixin class ICachedController<T> {
     required Apply<T> apply,
     int pageSize = 20,
   }) async {
-    resetPagination();
+    _reset();
     await loadStart(fetch: fetch, apply: apply, pageSize: pageSize);
   }
 
   /// Reset pagination state
-  void resetPagination() {
+  void _reset() {
     loading.value = false;
     loadingMore.value = false;
     refreshing.value = false;
-    hasMore.value = true;
+    _hasMore.value = true;
     error.value = null;
   }
 

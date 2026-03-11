@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:lazy_load_scrollview/lazy_load_scrollview.dart';
+import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/global/animated_card.dart';
 import 'package:semesta/src/components/layout/list_scrollable.dart';
-import 'package:semesta/src/widgets/sub/break_section.dart';
-import 'package:semesta/src/widgets/sub/occurred_error.dart';
-import 'package:semesta/src/widgets/sub/empty_data.dart';
+import 'package:semesta/src/widgets/extra/occurred_error.dart';
+import 'package:semesta/src/widgets/extra/empty_data.dart';
 
-class ItemsBuilder extends StatefulWidget {
+class ItemsBuilder extends StatelessWidget {
   final int counter;
   final String keyId;
   final IndexedWidgetBuilder builder;
   final List<Widget> children;
-  final bool loading, loadingNext, isEmpty, isGrid, isBreak, scrollable;
+  final bool loading, loadingNext, nil, grid, scrollable;
   final AsDef? onRefresh;
   final ScrollController? scroller;
   final VoidCallback onMore;
   final VoidCallback? onRetry;
-  final String? message, hasError;
+  final String? message, error;
   const ItemsBuilder({
     super.key,
-    this.isGrid = false,
-    this.isBreak = false,
-    this.isEmpty = false,
+    this.grid = false,
+    this.nil = false,
     this.loading = false,
     this.scrollable = true,
     this.loadingNext = false,
@@ -31,7 +30,7 @@ class ItemsBuilder extends StatefulWidget {
     this.scroller,
     this.onRefresh,
     this.message,
-    this.hasError,
+    this.error,
     this.keyId = '',
     this.counter = 1,
     required this.onMore,
@@ -40,40 +39,27 @@ class ItemsBuilder extends StatefulWidget {
   });
 
   @override
-  State<ItemsBuilder> createState() => _ItemsBuilderState();
-}
-
-class _ItemsBuilderState extends State<ItemsBuilder>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-
-    return LazyLoadScrollView(
-      scrollOffset: 180,
-      onEndOfPage: widget.onMore,
-      isLoading: widget.loadingNext,
-      child: _scrollView,
-    );
-  }
+  Widget build(BuildContext _) => LazyLoadScrollView(
+    scrollOffset: 180,
+    onEndOfPage: onMore,
+    isLoading: loadingNext,
+    child: _scrollView,
+  );
 
   Widget get _scrollView {
     final scrollView = ListScrollable(
-      controller: widget.scroller,
-      scrollable: widget.scrollable,
-      margin: widget.isGrid ? null : const EdgeInsets.only(bottom: 16, top: 8),
-      padding: widget.isGrid
+      controller: scroller,
+      scrollable: scrollable,
+      margin: grid ? null : const EdgeInsets.only(bottom: 16, top: 8),
+      padding: grid
           ? const EdgeInsets.symmetric(vertical: 8, horizontal: 6)
           : null,
       children: _slivers,
     );
 
-    if (widget.onRefresh != null) {
+    if (onRefresh != null) {
       return RefreshIndicator(
-        onRefresh: () => widget.onRefresh!(),
+        onRefresh: () => Wait.sync(() => onRefresh!()),
         child: scrollView,
       );
     }
@@ -82,41 +68,37 @@ class _ItemsBuilderState extends State<ItemsBuilder>
   }
 
   List<Widget> get _slivers => [
-    SliverToBoxAdapter(
-      key: dctrl.stateFor(widget.keyId),
-      child: const SizedBox.shrink(),
-    ),
+    if (keyId.isNotEmpty)
+      SliverToBoxAdapter(
+        key: dctrl.stateFor(keyId),
+        child: const SizedBox.shrink(),
+      ),
 
-    if (widget.isBreak) SliverToBoxAdapter(child: const BreakSection()),
+    ...children,
 
-    ...widget.children,
-
-    _contentSliver,
+    _sliver,
   ];
 
-  Widget get _contentSliver {
-    if (widget.loading && widget.isEmpty) {
+  Widget get _sliver {
+    if (loading && nil) {
       return SliverFillRemaining(child: const AnimatedCard());
     }
 
-    if (widget.isEmpty && !widget.loading) {
+    if (nil && !loading) {
       return SliverFillRemaining(
-        child: EmptyData(widget.message ?? "There's no data yet."),
+        child: EmptyData(message ?? "There's no data yet."),
       );
     }
 
-    if (widget.hasError != null) {
+    if (error.notNil) {
       return SliverFillRemaining(
-        child: OccurredError(onRetry: widget.onRetry, message: widget.hasError),
+        child: OccurredError(onRetry: onRetry, message: error),
       );
     }
 
-    if (widget.isGrid) {
+    if (grid) {
       return SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          widget.builder,
-          childCount: widget.counter,
-        ),
+        delegate: _delegate,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           mainAxisSpacing: 4.2,
@@ -126,11 +108,10 @@ class _ItemsBuilderState extends State<ItemsBuilder>
       );
     }
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        widget.builder,
-        childCount: widget.counter,
-      ),
-    );
+    return SliverList(delegate: _delegate);
+  }
+
+  SliverChildBuilderDelegate get _delegate {
+    return SliverChildBuilderDelegate(builder, childCount: counter);
   }
 }

@@ -6,12 +6,11 @@ import 'package:semesta/public/extensions/array_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/mixins/repository_mixin.dart';
 import 'package:semesta/public/helpers/utils_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/global/animated_card.dart';
 import 'package:semesta/src/components/layout/_page.dart';
-import 'package:semesta/src/components/layout/nav_bar.dart';
+import 'package:semesta/src/components/layout/top_bar.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/partials/user_profile.dart';
 import 'package:semesta/src/partials/user_comments_tab.dart';
@@ -33,13 +32,13 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   void initState() {
-    _initUser();
     super.initState();
+    _initUser();
   }
 
-  String get _pKey => getKey(id: _uid, screen: Screen.post);
-  String get _cKey => getKey(id: _uid, screen: Screen.comment);
-  String get _mKey => getKey(id: _uid, screen: Screen.media);
+  String get _kp => getKey(id: _uid, screen: Screen.post);
+  String get _kc => getKey(id: _uid, screen: Screen.comment);
+  String get _km => getKey(id: _uid, screen: Screen.media);
   Cacher<FeedView> _state(String key) => pctrl.stateFor(key);
 
   Wait<Author?> _initUser() async {
@@ -47,9 +46,10 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = await uctrl.loadUser(widget._uid, uname);
     if (user != null) {
       _uid = user.id;
+      uctrl.preloadFollow(_uid);
       pctrl
-        ..combinePosts(_uid).then((value) => _state(_pKey).set(value))
-        ..combineFeeds(_uid).then((value) => _state(_cKey).set(value));
+        ..combinePosts(_uid).then((value) => _state(_kp).set(value))
+        ..combineFeeds(_uid).then((value) => _state(_kc).set(value));
     }
 
     return user;
@@ -68,9 +68,7 @@ class _ProfilePageState extends State<ProfilePage> {
           builder: (_, snapshot) {
             if (!snapshot.hasData) {
               return PageLayout(
-                header: AppNavBar(
-                  middle: Text("Not found for ${widget._uid}!"),
-                ),
+                header: TopBar(middle: Text("Not found for ${widget._uid}!")),
                 content: const AnimatedCard(),
               );
             }
@@ -81,11 +79,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
             return PageLayout(
               content: UserProfile(
-                id,
+                data,
                 initIndex: _idx,
                 authed: authed,
-                postCount: _state(_cKey).length,
-                mediaCount: _state(_mKey).length,
+                postCount: _state(_kc).length,
+                mediaCount: _state(_km).length,
                 children: [
                   UserPostsTab(id),
                   UserCommentsTab(id),
@@ -96,20 +94,20 @@ class _ProfilePageState extends State<ProfilePage> {
 
                   switch (idx) {
                     case 1:
-                      final meta = pctrl.metaFor(_cKey);
+                      final meta = pctrl.metaFor(_kc);
                       if (meta.dirty) {
-                        pctrl.combineFeeds(id, QueryMode.refresh).then((value) {
-                          _state(_cKey).set(value);
+                        pctrl.combineFeeds(id).then((value) {
+                          _state(_kc).set(value);
                           meta.dirty = false;
                         });
                       }
                       break;
 
                     default:
-                      final meta = pctrl.metaFor(_pKey);
+                      final meta = pctrl.metaFor(_kp);
                       if (meta.dirty) {
-                        pctrl.combinePosts(id, QueryMode.refresh).then((value) {
-                          _state(_pKey).set(value);
+                        pctrl.combinePosts(id).then((value) {
+                          _state(_kp).set(value);
                           meta.dirty = false;
                         });
                       }
