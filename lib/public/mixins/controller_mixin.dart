@@ -1,12 +1,13 @@
-import 'dart:async';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:semesta/app/controllers/auth_controller.dart';
+import 'package:semesta/app/models/hashtag.dart';
+import 'package:semesta/app/models/mention.dart';
+import 'package:semesta/app/models/stats.dart';
 import 'package:semesta/public/extensions/array_extension.dart';
 import 'package:semesta/public/extensions/controller_extension.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/app/models/reaction.dart';
+import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/app/controllers/controller.dart';
@@ -20,25 +21,31 @@ import 'package:semesta/public/utils/type_def.dart';
 mixin FeedControllerMixin on IController<FeedView> {
   // final ctrl = Get.find<UserController>();
 
-  final Mapper<Cacher<FeedView>> _states = {};
-  Cacher<FeedView> stateFor(String key) {
+  final _states = nilJ<Cacher<FeedView>>();
+  final searches = nilJ<CachedSearch<Hashtag>>();
+  Cacher<FeedView> statesFor(String key) {
     return _states.putIfAbsent(key, () => Cacher());
   }
 
-  final Mapper<TabMeta> _meta = {};
+  final _meta = nilJ<TabMeta>();
   TabMeta metaFor(String key) => _meta.putIfAbsent(key, () => TabMeta());
 
+  final _stats = nilJ<Rx<StatsView>>();
+  Rx<StatsView> statsFor(String uid) {
+    return _stats.putIfAbsent(uid, () => Rx(StatsView()));
+  }
+
   //User cached
-  String get currentUid => uctrl.currentUid.value;
+  String get currentUid => currentUser.id;
   bool currentedUser(String uid) {
-    return currentUser.id.isNotEmpty && currentUid == uid;
+    return currentUser.notNil && currentUid == uid;
   }
 
   Author get currentUser {
     final currentUser = uctrl.currentUser.value;
     if (currentUser.nil) return Author();
 
-    return uctrl.currentUser.value!;
+    return currentUser!;
   }
 
   final _seen = <String>{};
@@ -48,7 +55,7 @@ mixin FeedControllerMixin on IController<FeedView> {
 
     _seen.add(key);
 
-    Wait.delayed(const Duration(seconds: 1), () => prepo.incrementView(target));
+    sleep(callback: () => prepo.incrementView(target));
   }
 
   Waits<Feed> getSubcombined(
@@ -57,37 +64,45 @@ mixin FeedControllerMixin on IController<FeedView> {
     Object? newest,
   }) async {
     final keys = actions.toKeys((value) => value.id);
-    return [
-      ...await prepo.getInOrder(keys, size: size, newest: newest),
-      ...await prepo.getInSuborder(keys, size: size, newest: newest),
-    ];
+    final [main, sub] = await waiting([
+      prepo.getInOrder(keys, size: size, newest: newest),
+      prepo.getInSuborder(keys, size: size, newest: newest),
+    ]);
+
+    return [...main, ...sub];
   }
 
   Waits<Feed> getCombined(List<Reaction> actions, {int size = 20}) async {
     final keys = actions.toKeys((value) => value.tid);
-    return [
-      ...await prepo.getPosts(keys, size: size),
-      ...await prepo.getComments(keys, size: size),
-    ];
+    final [main, sub] = await waiting([
+      prepo.getPosts(keys, size: size),
+      prepo.getComments(keys, size: size),
+    ]);
+
+    return [...main, ...sub];
   }
 
   Waits<Feed> getMerged(String uid, {int size = 20}) async {
-    return [
-      ...await prepo.getPosts(uid, size: size),
-      ...await prepo.getComments(uid, size: size),
-    ];
+    final [main, sub] = await waiting([
+      prepo.getPosts(uid, size: size),
+      prepo.getComments(uid, size: size),
+    ]);
+
+    return [...main, ...sub];
   }
 
   @override
-  void onClose() {
-    super.onClose();
+  AsWait reset() {
     _meta.clear();
     _seen.clear();
+    _stats.clear();
     _states.clear();
+    searches.clear();
+    return super.reset();
   }
 }
 
-mixin ActionControllerMixin on GetxController {
+mixin ActionControllerMixin on IController<WriterView> {
   ///Playload
   // final _pctrl = Get.find<PostController>();
   // UserController get _uctrl => _pctrl.ctrl;
@@ -101,89 +116,82 @@ mixin ActionControllerMixin on GetxController {
   String get kb => getKey(id: currentUid, screen: Screen.bookmark);
   String get kc => getKey(id: currentUid, screen: Screen.comment);
 
-  final Mapper<Rx<FeedStats>> _reactions = {};
-  Rx<FeedStats> reacted(Feed feed) {
-    return _reactions.putIfAbsent(feed.toKey, () => Rx(FeedStats()));
+  final _reacts = nilJ<Rxn<FeedStats>>();
+  Rxn<FeedStats> reactsFor(Feed feed) {
+    return _reacts.putIfAbsent(feed.toKey, () => Rxn(FeedStats()));
   }
 
-  final Mapper<StreamSubscription<FeedStats>> _subreactions = {};
   void preloadReaction(Feed feed) {
     final key = feed.toKey;
-    if (_subreactions.containsKey(key)) return;
+    if (subs.containsKey(key)) return;
 
-    _subreactions[key] = actrl.favorite$(feed).listen((state) {
-      reacted(feed).value = state;
-    });
+    syncTrack<FeedStats>(
+      key,
+      actrl.favorite$(feed),
+      (value) => reactsFor(feed).value = value,
+    );
   }
 
   @override
-  void onClose() {
-    super.onClose();
-    _reactions.clear();
-    for (var element in _subreactions.values) {
-      element.cancel();
-    }
+  AsWait reset() {
+    _reacts.clear();
+    return super.reset();
   }
 }
 
 mixin UserControllerMixin on IController<AuthedView> {
-  final currentUid = ''.obs;
-  final currentUser = Rxn<Author>();
-  final _loggedUser = Get.find<AuthController>().currentUser;
+  late Worker _authWorker;
+  final currentUser = Rxn(Author());
 
   @override
   void onInit() {
-    ever(_loggedUser, _onAuthChanged);
     super.onInit();
+    _authWorker = ever(octrl.currentUser, _onAuthChanged);
   }
 
-  final Mapper<Cacher<AuthedView>> _states = {};
-  Cacher<AuthedView> stateFor(String key) {
-    return _states.putIfAbsent(key, () => Cacher<AuthedView>());
-  }
-
-  StreamSubscription<Doc<AsMap>>? _subuser;
   void _onAuthChanged(User? loggedIn) {
     if (loggedIn == null) {
-      // Logged out → clear data
-      _subuser?.cancel();
-      currentUid.value = '';
       currentUser.value = null;
-    } else {
-      // Logged in → fetch new data
-      final uid = loggedIn.uid;
-      _subuser = urepo.syncDoc$('$users/$uid').listen((event) {
-        if (!event.exists) return;
-
-        final data = Author.fromState(event.data()!, uid);
-        currentUid.value = data.id;
-        currentUser.value = data;
-      });
+      return;
     }
-  }
 
-  final Mapper<Rx<FollowYou>> _follows = {};
-  Rx<FollowYou> followed(String uid) {
-    return _follows.putIfAbsent(uid, () => Rx(FollowYou()));
-  }
+    final uid = loggedIn.uid;
+    if (subs.containsKey(uid)) return;
+    syncTrack<Doc<AsMap>>(uid, urepo.syncDoc$('$users/$uid'), (value) {
+      if (!value.exists) return;
 
-  final Mapper<StreamSubscription<FollowYou>> _subfollows = {};
-  void preloadFollow(String uid) {
-    if (_subfollows.containsKey(uid)) return;
-
-    _subfollows[uid] = actrl.friendship$(uid).listen((state) {
-      followed(uid).value = state;
+      final data = Author.fromState(value.data()!, uid);
+      currentUser.value = data;
     });
   }
 
+  final _states = nilJ<Cacher<AuthedView>>();
+  final searches = nilJ<CachedSearch<Mention>>();
+  Cacher<AuthedView> statesFor(String key) {
+    return _states.putIfAbsent(key, () => Cacher<AuthedView>());
+  }
+
+  final _follows = nilJ<Rxn<FollowYou>>();
+  Rxn<FollowYou> followsFor(String uid) {
+    return _follows.putIfAbsent(uid, () => Rxn(FollowYou()));
+  }
+
+  void preloadFollow(String uid) {
+    if (subs.containsKey(uid)) return;
+
+    syncTrack(
+      uid,
+      actrl.friendship$(uid),
+      (value) => followsFor(uid).value = value,
+    );
+  }
+
   @override
-  void onClose() {
-    super.onClose();
+  AsWait reset() {
     _states.clear();
     _follows.clear();
-    _subuser?.cancel();
-    for (var element in _subfollows.values) {
-      element.cancel();
-    }
+    searches.clear();
+    _authWorker.dispose();
+    return super.reset();
   }
 }

@@ -16,8 +16,8 @@ class AuthController extends GetxController {
 
   @override
   void onInit() {
-    _bindAuthStream();
     super.onInit();
+    _bindAuthStream();
   }
 
   bool get loggedIn => currentUser.value != null;
@@ -27,9 +27,7 @@ class AuthController extends GetxController {
   });
 
   AsWait register(Author model, String password, [File? file]) => _exhandler(
-    () async {
-      currentUser.value = await _repo.signUp(model, password, file);
-    },
+    () async => currentUser.value = await _repo.signUp(model, password, file),
     type: ToastType.info,
     message: 'Account Created',
   );
@@ -41,8 +39,7 @@ class AuthController extends GetxController {
   AsWait logout() => _exhandler(
     () async {
       await _repo.signOut();
-      _authSub?.cancel();
-      currentUser.value = null;
+      onClose();
     },
     type: ToastType.warning,
     message: 'Signed out',
@@ -96,7 +93,8 @@ class AuthController extends GetxController {
 
   @override
   void onClose() {
-    _authSub?.cancel();
     super.onClose();
+    _authSub?.cancel();
+    currentUser.value = null;
   }
 }

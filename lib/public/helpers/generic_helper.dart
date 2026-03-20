@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:faker/faker.dart';
 import 'package:get/get.dart';
 import 'package:semesta/app/controllers/auth_controller.dart';
+import 'package:semesta/public/functions/search_manager.dart';
 import 'package:semesta/routes/routes.dart';
 import 'package:semesta/app/controllers/post_controller.dart';
 import 'package:semesta/app/controllers/user_controller.dart';
@@ -10,6 +11,8 @@ import 'package:semesta/app/repositories/post_repository.dart';
 import 'package:semesta/app/repositories/user_repository.dart';
 import 'package:semesta/app/controllers/action_controller.dart';
 import 'package:semesta/app/controllers/direction_controller.dart';
+
+//pws: |bTTlLU4ciC=D*=i //of google cloud
 
 //Collections
 const users = 'users';
@@ -58,12 +61,12 @@ UserRepository get urepo => Get.put(UserRepository());
 UserController get uctrl => Get.find<UserController>();
 AuthController get octrl => Get.find<AuthController>();
 PostController get pctrl => Get.find<PostController>();
+SearchManager get manager => Get.find<SearchManager>();
 ActionController get actrl => Get.find<ActionController>();
 GenericRepository get grepo => Get.put(GenericRepository());
 DirectionController get dctrl => Get.find<DirectionController>();
 
 ///Misc
-
 String get fakeName => faker.person.name();
 String get fakeTitle => faker.lorem.sentence();
 String toCapitalize(String? name) => name?.capitalize ?? '';

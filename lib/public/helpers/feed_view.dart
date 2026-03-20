@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/reaction.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
@@ -57,15 +58,40 @@ class FeedView implements HasAttributes {
   );
 
   factory FeedView.fromState(
-    Feed payload, {
+    Feed state, {
     String? uid,
     Reaction? action,
     FeedKind kind = FeedKind.post,
   }) => FeedView(
-    payload,
+    state,
     action: action,
     kind: action?.type ?? kind,
-    uid: uid ?? action?.tid ?? payload.uid,
-    rid: payload.toId(puid: uid ?? payload.uid, kind: action?.type ?? kind),
+    uid: uid ?? action?.tid ?? state.uid,
+    rid: state.toId(
+      kind: action?.type ?? kind,
+      puid: uid ?? action?.tid ?? state.uid,
+    ),
   );
+}
+
+class Debouncer {
+  final Duration delay;
+  Debouncer([this.delay = const Duration(milliseconds: 360)]);
+
+  Timer? _timer;
+  int _counter = 0;
+  void run(FutureOr<void> Function() action) {
+    _timer?.cancel();
+    final current = ++_counter;
+
+    _timer = Timer(delay, () async {
+      await action();
+
+      if (current != _counter) return; // ignore outdated
+    });
+  }
+
+  void dispose() {
+    _timer?.cancel();
+  }
 }

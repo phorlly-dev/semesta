@@ -7,9 +7,9 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/widgets/main/action_button.dart';
 import 'package:semesta/src/widgets/extra/animated_count.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class FooterSection extends StatelessWidget {
   final Feed _feed;
@@ -32,11 +32,11 @@ class FooterSection extends StatelessWidget {
 
       final has = repost > 0 || quote > 0 || like > 0 || save > 0;
 
-      return DirectionY(
+      return DY(
         children: [
-          DirectionY(
+          DY(
             children: [
-              DirectionX(
+              DX(
                 spacing: 4,
                 padding: padding,
                 children: [
@@ -52,27 +52,22 @@ class FooterSection extends StatelessWidget {
                   ],
                 ],
               ),
-              const BreakSection(),
+              const Line(),
 
-              DirectionX(
+              DX(
                 spacing: 12,
                 padding: padding,
                 children: [
-                  if (repost > 0)
-                    AnimatedCount(repost, kind: FeedKind.repost, onTap: () {}),
-
-                  if (quote > 0)
-                    AnimatedCount(quote, kind: FeedKind.quote, onTap: () {}),
-
-                  if (like > 0) AnimatedCount(like, kind: FeedKind.like),
-
-                  if (save > 0) AnimatedCount(save, kind: FeedKind.save),
+                  AnimatedCount(repost, kind: FeedKind.repost, onTap: () {}),
+                  AnimatedCount(quote, kind: FeedKind.quote, onTap: () {}),
+                  AnimatedCount(like, kind: FeedKind.like),
+                  AnimatedCount(save, kind: FeedKind.save),
                 ],
               ),
 
-              if (has) const BreakSection(),
+              if (has) const Line(),
 
-              DirectionX(
+              DX(
                 padding: padding,
                 mainAlignment: MainAxisAlignment.spaceAround,
                 children: [
@@ -117,7 +112,7 @@ class FooterSection extends StatelessWidget {
             ],
           ),
 
-          const BreakSection(),
+          const Line(),
         ],
       );
     });

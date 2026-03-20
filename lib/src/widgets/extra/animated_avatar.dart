@@ -18,17 +18,15 @@ class AnimatedAvatar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: decoration,
-      child: CircleAvatar(
-        radius: size * 0.5,
-        backgroundColor: Colors.transparent,
-        child: ClipOval(
-          child: CustomImage(_source, width: size, height: size, onTap: onTap),
-        ),
+  Widget build(BuildContext _) => Container(
+    padding: padding,
+    decoration: decoration,
+    child: CircleAvatar(
+      radius: size * 0.5,
+      backgroundColor: Colors.transparent,
+      child: ClipOval(
+        child: CustomImage(_source, width: size, height: size, onTap: onTap),
       ),
-    );
-  }
+    ),
+  );
 }

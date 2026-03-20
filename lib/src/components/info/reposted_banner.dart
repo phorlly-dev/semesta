@@ -3,7 +3,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class RepostedBanner extends StatelessWidget {
   final String? uid;
@@ -19,7 +19,7 @@ class RepostedBanner extends StatelessWidget {
       final state = snapshot.data!;
       final displayName = state.authed ? 'You' : state.name;
       return Animated(
-        child: DirectionX(
+        child: DX(
           spacing: 6,
           padding: EdgeInsets.only(left: 34, top: 4, bottom: 2),
           children: [
@@ -27,7 +27,7 @@ class RepostedBanner extends StatelessWidget {
             Text(
               '$displayName reposted',
               style: context.ll?.copyWith(
-                fontWeight: FontWeight.w500,
+                fontWeight: context.fw5,
                 color: context.hint,
               ),
             ),

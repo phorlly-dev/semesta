@@ -10,7 +10,7 @@ import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 class PostController extends IFeedController with ICachedHelper {
   void addRepostToTabs(String key, Feed feed) async {
-    final state = stateFor(key);
+    final state = statesFor(key);
     final rowId = feed.toId(kind: FeedKind.repost, puid: currentUid);
     if (state.any((e) => e.currentId == rowId)) return;
 
@@ -22,7 +22,7 @@ class PostController extends IFeedController with ICachedHelper {
   }
 
   void clearFor(String key, String rid) {
-    final state = stateFor(key);
+    final state = statesFor(key);
 
     state.removeWhere((s) => s.currentId == rid);
     metaFor(key).dirty = true; // next switch triggers refill
@@ -37,7 +37,7 @@ class PostController extends IFeedController with ICachedHelper {
 
       await prepo.insert(data);
       CustomToast.info('Posted.!');
-    }, onError: (err, stx) => CustomToast.error(err.toString()));
+    }, failure: (err, stx) => CustomToast.error(err.toString()));
   }
 
   AsWait saveChange(Feed model) => handleAsync(() async {

@@ -12,7 +12,7 @@ import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 import 'package:semesta/src/widgets/extra/icon_menu.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 
@@ -66,7 +66,7 @@ class StatusBar extends StatelessWidget {
         ),
         children: [
           Animated(
-            child: DirectionX(
+            child: DX(
               crossAlignment: CrossAxisAlignment.center,
               children: [
                 DisplayName(user.name),

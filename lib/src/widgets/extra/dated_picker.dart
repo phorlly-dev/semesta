@@ -9,8 +9,10 @@ class DatedPicker extends StatelessWidget {
   final String? lable;
   final String _name;
   final IconData? icon;
+  final TextInputAction? inputAction;
   final DatePickerEntryMode initDatePicker;
   final TimePickerEntryMode initTimePicker;
+  final ValueChanged<DateTime?>? onSubmitted;
   final FormFieldValidator<DateTime?>? validator;
   const DatedPicker(
     this._name, {
@@ -22,28 +24,30 @@ class DatedPicker extends StatelessWidget {
     this.icon,
     this.initDatePicker = DatePickerEntryMode.calendarOnly,
     this.initTimePicker = TimePickerEntryMode.dialOnly,
+    this.inputAction,
+    this.onSubmitted,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return FormBuilderDateTimePicker(
-      name: _name,
-      inputType: type,
-      initialValue: initValue,
-      validator: validator,
-      initialEntryMode: initDatePicker,
-      timePickerInitialEntryMode: initTimePicker,
-      initialDatePickerMode: DatePickerMode.year,
-      decoration: InputDecoration(
-        labelText: lable ?? toCapitalize(_name),
-        prefixIcon: icon != null
-            ? Icon(icon, size: 18, color: context.hint)
-            : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(),
-        ),
+  Widget build(BuildContext context) => FormBuilderDateTimePicker(
+    name: _name,
+    inputType: type,
+    onSaved: onSubmitted,
+    validator: validator,
+    initialValue: initValue,
+    textInputAction: inputAction,
+    initialEntryMode: initDatePicker,
+    timePickerInitialEntryMode: initTimePicker,
+    initialDatePickerMode: DatePickerMode.year,
+    decoration: InputDecoration(
+      labelText: lable ?? toCapitalize(_name),
+      prefixIcon: icon != null
+          ? Icon(icon, size: 18, color: context.hint)
+          : null,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(),
       ),
-    );
-  }
+    ),
+  );
 }

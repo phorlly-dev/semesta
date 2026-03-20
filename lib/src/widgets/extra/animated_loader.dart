@@ -13,11 +13,9 @@ class AnimatedLoader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: cupertino
-          ? CupertinoActivityIndicator(radius: bold ?? 12, color: color)
-          : CircularProgressIndicator(strokeWidth: bold, color: color),
-    );
-  }
+  Widget build(BuildContext _) => Center(
+    child: cupertino
+        ? CupertinoActivityIndicator(radius: bold ?? 12, color: color)
+        : CircularProgressIndicator(strokeWidth: bold, color: color),
+  );
 }

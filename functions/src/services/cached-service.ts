@@ -1,21 +1,21 @@
 import * as exp from "express";
-import * as http from "firebase-functions/https";
-import IFirebaseService from "./firebase-service";
+import * as http from "firebase-functions/v2/https";
+import ICloudService from "./cloud-service";
 import { TDoc, TQuery } from "../types/type";
-import { AuthData } from "firebase-functions/tasks";
 import * as fs from "firebase-functions/v2/firestore";
 import { FieldPath, FieldValue } from "firebase-admin/firestore";
 import { IProps } from "../types/def";
 import { algoliasearch } from "algoliasearch";
-import { Cud } from "../types/enum";
+import { Cud, Secret } from "../types/enum";
+import { AuthData } from "firebase-functions/v2/tasks";
 
-abstract class ICachedService extends IFirebaseService {
+abstract class ICachedService extends ICloudService {
     protected now$ = new Date();
     protected did$ = FieldPath.documentId();
     protected add$ = FieldValue.increment(1);
     protected sub$ = FieldValue.increment(-1);
     protected today$ = this.now$.toLocaleDateString("en-CA");
-    protected find$ = algoliasearch("ZI4P5X10V8", "05db9c80fe857c3236314215855646a2");
+    protected find$ = algoliasearch(Secret.id, Secret.key);
 
     protected ago$ = (day: number = 3) => {
         const time_ago = new Date(this.now$);
@@ -64,22 +64,22 @@ abstract class ICachedService extends IFirebaseService {
     };
 
     protected stored$ = <T extends string>(path: T, fn: (query?: TQuery) => Promise<any>) => {
-        return fs.onDocumentCreated(path, (event) => fn(event.data));
+        return fs.onDocumentCreated<T>(path, (event) => fn(event.data));
     };
 
     protected changed$ = <T extends string>(path: T, fn: (before?: TQuery, after?: TQuery) => Promise<any>) => {
-        return fs.onDocumentUpdated(path, (event) => {
+        return fs.onDocumentUpdated<T>(path, (event) => {
             const { data } = event;
             return fn(data?.before, data?.after);
         });
     };
 
     protected removed$ = <T extends string>(path: T, fn: (query?: TQuery) => Promise<any>) => {
-        return fs.onDocumentDeleted(path, (event) => fn(event.data));
+        return fs.onDocumentDeleted<T>(path, (event) => fn(event.data));
     };
 
     protected cud$ = <T extends string>(path: T, fn: (before?: TDoc, after?: TDoc) => Promise<any>) => {
-        return fs.onDocumentWritten(path, (event) => {
+        return fs.onDocumentWritten<T>(path, (event) => {
             const { data } = event;
             return fn(data?.before, data?.after);
         });

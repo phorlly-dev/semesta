@@ -1,7 +1,9 @@
+import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:semesta/app/services/firebase_service.dart';
 import 'package:semesta/public/extensions/json_extension.dart';
+import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/functions/logger.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
@@ -13,8 +15,8 @@ enum QueryMode { normal, next, refresh }
 typedef Runs<T> = AsWait Function(T run);
 
 mixin RepositoryMixin<T> on FirebaseService {
+  final _cache = nilJ<T>();
   final docId = FieldPath.documentId;
-  final Mapper<T> _cache = {};
 
   void clearCached(String id) {
     _cache.removeWhere((key, _) => key.contains(id));
@@ -33,22 +35,18 @@ mixin RepositoryMixin<T> on FirebaseService {
   Wait<T?> show(String id) async {
     if (_cache.containsKey(id)) return _cache[id];
 
-    final res = getOne(await reference(id).get(), fromState);
-    _cache[id] = res;
-
-    return res;
+    return _cache[id] = getOne(await reference(id).get(), fromState);
   }
 
   /// Get document by ID or USERNAME
   Wait<T?> view(String id, {String other = '', String key = 'uname'}) async {
     if (other.isEmpty) return show(id);
 
-    return collection(colName)
-        .limit(1)
-        .orderBy(key, descending: true)
-        .where(key, isEqualTo: other)
-        .get()
-        .then((value) => getOne(value.docs[0], fromState));
+    return advancedState(
+      {key: other},
+      orderKey: key,
+      collection(colName).limit(1),
+    ).get().then((value) => getOne(value.docs[0], fromState));
   }
 
   /// Get all documents (basic)
@@ -94,7 +92,7 @@ mixin RepositoryMixin<T> on FirebaseService {
     Object? newest,
     String orderKey = made,
   }) async {
-    if (conditions.nil) return const [];
+    if (conditions.nil) return nilA<T>();
 
     Query<AsMap> res = advancedState(
       des: des,
@@ -152,6 +150,17 @@ mixin RepositoryMixin<T> on FirebaseService {
     });
   }
 
+  HitsSearcher searcher([String indexName = 'prod_content']) => HitsSearcher(
+    indexName: indexName,
+    applicationID: 'ZI4P5X10V8',
+    apiKey: '7efa52f835c19b7f73271a1ff7fa5bcd',
+  );
+
+  Query<AsMap> findBy(Query<AsMap> props, String input, {String? key}) {
+    final text = input.lower;
+    return props.orderBy(key ?? docId).startAt([text]).endAt([text.unicode]);
+  }
+
   Query<AsMap> state(
     Query<AsMap> props, {
     bool des = true,
@@ -168,7 +177,7 @@ mixin RepositoryMixin<T> on FirebaseService {
   }
 
   Query<AsMap> advancedState(
-    AsMap conditions,
+    Map conditions,
     Query<AsMap> props, {
     bool des = true,
     Object? orderKey,
@@ -207,12 +216,13 @@ mixin RepositoryMixin<T> on FirebaseService {
     Object? newest,
     String orderKey = made,
   }) async {
-    if (values.isEmpty) return const [];
+    if (values.isEmpty) return nilA<T>();
 
-    final res = state(
+    final res = advancedState(
+      {docId: values},
       newest: newest,
       orderKey: orderKey,
-      collection(colName).where(docId, whereIn: values).limit(size),
+      collection(colName).limit(size),
     );
 
     return getSelected(values, await res.get(), fromState);
@@ -226,12 +236,13 @@ mixin RepositoryMixin<T> on FirebaseService {
     String orderKey = made,
     String col = comments,
   }) async {
-    if (values.isEmpty) return const [];
+    if (values.isEmpty) return nilA<T>();
 
-    final res = state(
+    final res = advancedState(
+      {key: values},
       newest: newest,
       orderKey: orderKey,
-      subcollection(col).where(key, whereIn: values).limit(size),
+      subcollection(col).limit(size),
     );
 
     return getSelected(values, await res.get(), fromState);
@@ -245,7 +256,7 @@ mixin RepositoryMixin<T> on FirebaseService {
     String orderKey = made,
     String col = followers,
   }) async {
-    // if (conditions.nil) return const [];
+    if (conditions.nil) return nilA<Reaction>();
 
     Query<AsMap> res = advancedState(
       des: des,
@@ -266,7 +277,7 @@ mixin RepositoryMixin<T> on FirebaseService {
     String col = comments,
     String orderKey = made,
   }) async {
-    if (conditions.nil) return const [];
+    if (conditions.nil) return nilA<T>();
 
     Query<AsMap> res = advancedState(
       des: des,

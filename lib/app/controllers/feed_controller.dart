@@ -2,6 +2,7 @@ import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/hashtag.dart';
 import 'package:semesta/public/extensions/array_extension.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
+import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
@@ -15,10 +16,15 @@ abstract class IFeedController extends IController<FeedView>
     with FeedControllerMixin {
   Waits<FeedView> loadMoreForYou({int size = 20, Object? newest}) async {
     final actions = await prepo.getAllActions(newest: newest);
-    final reposts = await getSubcombined(actions, size: size, newest: newest);
+    final [posts, reolies, reposts] = await waiting([
+      prepo.getAll(size: size, newest: newest),
+      prepo.subindex(size: size, newest: newest),
+      getSubcombined(actions, size: size, newest: newest),
+    ]);
+
     return [
-      ...(await prepo.getAll(size: size, newest: newest)).fromFeeds(),
-      ...(await prepo.subindex(size: size, newest: newest)).fromFeeds(),
+      ...posts.fromFeeds(),
+      ...reolies.fromFeeds(),
       ...reposts.fromActions(actions: actions, type: FeedKind.repost),
     ].map((element) {
       final feed = element.feed;
@@ -28,15 +34,21 @@ abstract class IFeedController extends IController<FeedView>
     }).toList();
   }
 
-  Waits<FeedView> loadMoreFollowing({int size = 20}) async {
+  Waits<FeedView> loadMoreFollowing([int size = 20]) async {
     final actions = await urepo.getFollows(currentUid);
-    if (actions.isEmpty) return const [];
+    if (actions.isEmpty) return nilA<FeedView>();
 
     final keys = actions.toKeys((value) => value.tid);
     final ractions = await prepo.getActions(keys, type: ActionType.repost);
+
+    final [main, sub] = await waiting([
+      getCombined(actions, size: size),
+      getSubcombined(ractions, size: size),
+    ]);
+
     return [
-      ...await getCombined(actions, size: size),
-      ...await getSubcombined(ractions, size: size),
+      ...main,
+      ...sub,
     ].fromActions(actions: ractions, type: FeedKind.following);
   }
 
@@ -48,7 +60,7 @@ abstract class IFeedController extends IController<FeedView>
 
   Waits<FeedView> loadUserReposts(String uid, {int size = 20}) async {
     final actions = await prepo.getActions(uid, type: ActionType.repost);
-    if (actions.isEmpty) return const [];
+    if (actions.isEmpty) return nilA<FeedView>();
 
     final merged = await getSubcombined(actions, size: size);
     return merged.fromActions(
@@ -80,16 +92,21 @@ abstract class IFeedController extends IController<FeedView>
   }
 
   Waits<FeedView> loadReelsMedia({int size = 20}) async {
+    final [main, sub] = await waiting([
+      prepo.getAll(size: size),
+      prepo.subindex(size: size),
+    ]);
+
     return [
-      ...await prepo.getAll(size: size),
-      ...await prepo.subindex(size: size),
+      ...main,
+      ...sub,
     ].where((e) => e.media.isNotEmpty && e.media[0].mp4).toList().fromFeeds();
   }
 
   //Load Favorites
   Waits<FeedView> loadUserFavorites(String uid, {int size = 20}) async {
     final actions = await prepo.getActions(uid);
-    if (actions.isEmpty) return const [];
+    if (actions.isEmpty) return nilA<FeedView>();
 
     final merged = await getSubcombined(actions, size: size);
     return merged.fromActions(uid: uid, actions: actions, type: FeedKind.like);
@@ -98,14 +115,22 @@ abstract class IFeedController extends IController<FeedView>
   ///Load Bookmarks
   Waits<FeedView> loadUserBookmarks(String uid, {int size = 20}) async {
     final actions = await prepo.getActions(uid, type: ActionType.save);
-    if (actions.isEmpty) return const [];
+    if (actions.isEmpty) return nilA<FeedView>();
 
     final merged = await getSubcombined(actions, size: size);
     return merged.fromActions(uid: uid, actions: actions, type: FeedKind.save);
   }
 
   ///Load Hashtags
-  Waits<Hashtag> loadHashtags(String input) => prepo.getHashtags(input);
+  Waits<Hashtag> loadHashtags(String input) async {
+    final cached = searches[input];
+    if (cached != null && cached.isFresh) return cached.items;
+
+    final results = await prepo.getHashtags(input);
+
+    searches[input] = CachedSearch(results, now);
+    return results;
+  }
 
   ///Load User Repost
   Wait<RepostView?> loadRepost(ActionTarget target, [String? uid]) {

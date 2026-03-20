@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/src/components/layout/tab_sliver.dart';
 import 'package:semesta/src/components/layout/bar_sliver.dart';
 import 'package:semesta/src/components/layout/nested_scrollable.dart';
@@ -7,6 +6,7 @@ import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/components/layout/_tab.dart';
 import 'package:semesta/src/partials/user_followers_tab.dart';
 import 'package:semesta/src/partials/user_following_tab.dart';
+import 'package:semesta/src/widgets/extra/icon_menu.dart';
 
 class UserFollowPage extends StatelessWidget {
   final String _uid, _name;
@@ -24,11 +24,7 @@ class UserFollowPage extends StatelessWidget {
             lined: false,
             pinned: visible,
             middle: Text(_name),
-            end: IconButton(
-              onPressed: () {},
-              icon: Icon(Icons.person_add_alt_1_outlined),
-              color: context.outline,
-            ),
+            end: IconMenu(icon: Icons.person_add_alt_1_outlined),
           ),
 
           TabSliver(tab),

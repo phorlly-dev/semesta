@@ -8,10 +8,10 @@ import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 import 'package:semesta/src/widgets/main/follow_button.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class FollowTile extends StatelessWidget {
   final Author _user;
@@ -24,7 +24,7 @@ class FollowTile extends StatelessWidget {
     final authed = actrl.currentedUser(uid);
 
     return Animated(
-      child: DirectionY(
+      child: DY(
         children: [
           FollowBuilder(uid, (_, _, status) {
             if (status.uFollow) return const FollowBanner(start: 40);
@@ -74,7 +74,7 @@ class FollowTile extends StatelessWidget {
             ],
           ),
 
-          const BreakSection(bold: .4),
+          const Line(bold: .4),
           const SizedBox(height: 8),
         ],
       ),

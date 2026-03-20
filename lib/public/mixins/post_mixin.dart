@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rxdart/streams.dart';
 import 'package:semesta/app/models/hashtag.dart';
 import 'package:semesta/app/models/status.dart';
+import 'package:semesta/app/repositories/search_repository.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
@@ -24,7 +26,7 @@ mixin PostMixin on IRepository<Feed> {
       (like, repost, save) {
         return ReactionView(iLike: like, iRepost: repost, iSave: save);
       },
-    );
+    ).shareReplay(maxSize: 1);
   }
 
   Waits<Reaction> getActions(
@@ -41,8 +43,9 @@ mixin PostMixin on IRepository<Feed> {
     return getInGrouped(size: size, {postId: pid});
   }
 
-  Waits<Feed> getPosts(dynamic value, {int size = 20, String key = userId}) =>
-      prepo.query(size: size, {key: value, ...types});
+  Waits<Feed> getPosts(dynamic value, {int size = 20, String key = userId}) {
+    return prepo.query(size: size, {key: value, ...types});
+  }
 
   Waits<Feed> getAll({int size = 20, Object? newest}) {
     return prepo.query(size: size, newest: newest, {
@@ -54,8 +57,8 @@ mixin PostMixin on IRepository<Feed> {
   Waits<Reaction> getAllActions({
     int size = 30,
     bool des = true,
-    String col = reposts,
     Object? newest,
+    String col = reposts,
     String orderKey = made,
   }) => state(
     des: des,
@@ -65,15 +68,12 @@ mixin PostMixin on IRepository<Feed> {
   ).get().then((res) => getMore(res, Reaction.fromState));
 
   Waits<Hashtag> getHashtags(
-    String value, {
+    String input, {
     int size = 10,
     String key = 'last_used_at',
   }) async {
-    final text = value.toLowerCase();
     Query<AsMap> res = collection(hashtags).limit(size);
-    res = value.isEmpty
-        ? res.orderBy(key, descending: true)
-        : res.orderBy(docId).startAt([text]).endAt(['$text\uf8ff']);
+    res = input.isEmpty ? state(res, orderKey: key) : findBy(res, input);
 
     return getMore(await res.get(), Hashtag.fromState);
   }
@@ -81,18 +81,23 @@ mixin PostMixin on IRepository<Feed> {
   Wait<RepostView?> getRepost(ActionTarget target, String uid) async {
     final res = await document(target.toPath(uid, ccol: reposts)).get();
     final data = await urepo.show(res.data()?[targetId]);
-    return data != null ? RepostView(data.id, data.name, data.id == uid) : null;
+    final logged = pctrl.currentedUser(data?.id ?? uid);
+    return data != null ? RepostView(data.id, data.name, logged) : null;
   }
 
   Wait<WriterView?> getWriter(Feed post, [bool primary = true]) async {
     final parent = await view(
       post.id,
-      other: primary ? '' : post.pid,
       key: keyId,
+      other: primary ? '' : post.pid,
     );
     if (parent == null) return null;
 
     final actor = await urepo.show(parent.uid);
     return actor != null ? WriterView(feed: parent, author: actor) : null;
+  }
+
+  SearchRepository<Feed> search() {
+    return SearchRepository(searcher(), Feed.fromState);
   }
 }

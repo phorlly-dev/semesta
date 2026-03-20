@@ -17,7 +17,7 @@ class AvatarEditable extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext _) {
     final size = radius * 2;
     return InkWell(
       onTap: onTap,

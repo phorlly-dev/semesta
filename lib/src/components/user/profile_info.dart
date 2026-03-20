@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:semesta/app/models/author.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
@@ -6,20 +7,18 @@ import 'package:semesta/public/extensions/date_time_extension.dart';
 import 'package:semesta/public/helpers/class_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/follow_button.dart';
 import 'package:semesta/src/widgets/extra/animated_count.dart';
 import 'package:semesta/src/widgets/extra/animated_button.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class ProfileInfo extends StatelessWidget {
   final Author _user;
-  final CountState _count;
-  const ProfileInfo(this._count, this._user, {super.key});
+  const ProfileInfo(this._user, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,7 @@ class ProfileInfo extends StatelessWidget {
 
     return StackedOverlap(
       clip: Clip.none,
-      nextChild: _AuthorInfo(_user, _count),
+      nextChild: _AuthorInfo(_user),
       children: [
         Positioned(
           right: 8,
@@ -71,8 +70,7 @@ class ProfileInfo extends StatelessWidget {
 
 class _AuthorInfo extends StatelessWidget {
   final Author _user;
-  final CountState _state;
-  const _AuthorInfo(this._user, this._state);
+  const _AuthorInfo(this._user);
 
   ProfileMeta get _meta => ProfileMeta(
     _user.location,
@@ -82,7 +80,7 @@ class _AuthorInfo extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext _) => DirectionY(
+  Widget build(BuildContext _) => DY(
     margin: const EdgeInsets.fromLTRB(16, 32, 12, 8),
     children: [
       DisplayName(_user.name, maxChars: 32),
@@ -96,7 +94,7 @@ class _AuthorInfo extends StatelessWidget {
       Wrap(spacing: 12, runSpacing: 6, children: _metaItems),
 
       const SizedBox(height: 12),
-      DirectionX(spacing: 12, children: _countItems),
+      DX(spacing: 12, children: _countItems),
     ],
   );
 
@@ -104,7 +102,13 @@ class _AuthorInfo extends StatelessWidget {
     _countState(),
     _countState(false),
 
-    if (_state.value > 0) AnimatedCount(_state.value, kind: _state.kind),
+    Obx(() {
+      final index = dctrl.current.value;
+      final stats = pctrl.statsFor(_user.id).value;
+      final count = stats.countStats(index);
+
+      return AnimatedCount(count.value, kind: count.kind);
+    }),
   ];
 
   List<Widget> get _metaItems => [
@@ -139,14 +143,12 @@ class _AuthorInfo extends StatelessWidget {
       return AnimatedCount(
         value,
         kind: type,
-        onTap: () async {
-          await context.openFollow(
-            routes.friendship,
-            uid,
-            name: _user.name,
-            idx: index,
-          );
-        },
+        onTap: () => context.openFollow(
+          routes.friendship,
+          uid,
+          name: _user.name,
+          idx: index,
+        ),
       );
     });
   }

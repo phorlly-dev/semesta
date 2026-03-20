@@ -23,15 +23,16 @@ extension DateTimeX2 on DateTime? {
   /// A helper method to convert a nullable DateTime into a human-readable "time ago" format,
   /// used for displaying how long ago an event occurred.
   String get toAgo {
-    if (this == null) return '';
+    final made = this;
+    if (made == null) return '';
 
-    final diff = now.difference(this!.toLocal());
+    final diff = now.difference(made.toLocal());
 
-    if (diff.inSeconds < 60) return 'just now';
+    if (diff.inSeconds < 60) return 'Just now';
     if (diff.inMinutes < 60) return '${diff.inMinutes}m';
     if (diff.inDays == 0) return 'Today';
     if (diff.inHours < 24) return '${diff.inHours}h';
-    if (diff.inDays == 1) return 'yesterday';
+    if (diff.inDays == 1) return 'Yesterday';
     if (diff.inDays < 7) return '${diff.inDays}d';
     if (diff.inDays < 30) return '${(diff.inDays / 7).floor()}w';
     if (diff.inDays < 365) return '${(diff.inDays / 30).floor()}mo';

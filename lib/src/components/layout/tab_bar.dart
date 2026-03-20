@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/public/extensions/context_extension.dart';
 
 class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
   final bool scrollable;
@@ -25,11 +26,8 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
       isScrollable: scrollable,
       controller: controller,
       indicatorSize: TabBarIndicatorSize.label,
-      labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-      unselectedLabelStyle: TextStyle(
-        fontWeight: FontWeight.w500,
-        fontSize: 14,
-      ),
+      labelStyle: TextStyle(fontWeight: context.fw6, fontSize: 15),
+      unselectedLabelStyle: TextStyle(fontWeight: context.fw5, fontSize: 14),
       tabAlignment: tabAlignment,
       tabs: tabs,
       onTap: onTap,

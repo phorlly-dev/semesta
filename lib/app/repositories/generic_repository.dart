@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:semesta/app/services/cached_service.dart';
+import 'package:semesta/app/services/helper_service.dart';
 import 'package:semesta/public/extensions/file_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/functions/custom_toast.dart';
@@ -11,7 +12,7 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:wechat_camera_picker/wechat_camera_picker.dart';
 
-class GenericRepository extends IStorageService {
+class GenericRepository extends IStorageService with IHelperService {
   Wait<bool> dataExisting(String value) {
     return existing(mentions, value.toLowerCase());
   }

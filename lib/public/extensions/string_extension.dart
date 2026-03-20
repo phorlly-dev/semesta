@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:jiffy/jiffy.dart';
 import 'package:semesta/app/services/storage_service.dart';
 import 'package:semesta/public/extensions/date_time_extension.dart';
@@ -133,9 +134,12 @@ extension StringX on String {
   String normalize({String startAt = '@', String pattern = r'@(\w*)$'}) {
     return startsWith(startAt) ? replace(pattern) : '';
   }
+
+  String get unicode => '$this\uf8ff';
+  String get lower => toLowerCase().trim();
 }
 
-extension Str on String? {
+extension StrX on String? {
   bool get nil {
     final str = this;
 
@@ -143,4 +147,8 @@ extension Str on String? {
   }
 
   bool get notNil => !nil;
+}
+
+extension RxStrX on RxString {
+  String nil() => value = '';
 }

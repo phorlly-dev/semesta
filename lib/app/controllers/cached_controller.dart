@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/functions/logger.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
@@ -66,7 +67,7 @@ abstract mixin class ICachedController<T> {
 
       final elapsed = sw.elapsedMilliseconds;
       if (elapsed < 300) {
-        await Wait<int>.delayed(Duration(milliseconds: 300 - elapsed));
+        await sleep(timer: Duration(milliseconds: 300 - elapsed));
       }
 
       apply(items);
@@ -98,7 +99,7 @@ abstract mixin class ICachedController<T> {
 
       final elapsed = now.difference(start);
       if (elapsed < const Duration(milliseconds: 400)) {
-        await Wait.delayed(const Duration(milliseconds: 400) - elapsed);
+        await sleep(timer: const Duration(milliseconds: 400) - elapsed);
       }
 
       apply(items);

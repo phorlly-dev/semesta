@@ -5,6 +5,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
   final Widget? start, middle, end;
   final Color? color;
   final double toolbar;
+  final double? startWidth;
   final bool centered, lined;
   final PreferredSizeWidget? bottom;
   final Widget? flexible;
@@ -19,6 +20,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     this.centered = true,
     this.flexible,
     this.lined = true,
+    this.startWidth,
   });
 
   @override
@@ -31,6 +33,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     centerTitle: centered,
     toolbarHeight: toolbar,
     flexibleSpace: flexible,
+    leadingWidth: startWidth,
     scrolledUnderElevation: 0,
     animateColor: true,
     shape: lined

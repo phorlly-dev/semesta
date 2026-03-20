@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class CustomButton extends StatelessWidget {
   final dynamic icon;
@@ -51,12 +51,12 @@ class CustomButton extends StatelessWidget {
         child: Material(
           color: color,
           borderRadius: radius,
-          child: DirectionX(
+          child: DX(
             size: fullWidth ? MainAxisSize.max : MainAxisSize.min,
             mainAlignment: MainAxisAlignment.center,
             crossAlignment: CrossAxisAlignment.center,
             children: [
-              if (icon != null)
+              if (icon != null) ...[
                 icon is IconData
                     ? Icon(icon, size: 22, color: textColor)
                     : icon is Widget
@@ -67,7 +67,8 @@ class CustomButton extends StatelessWidget {
                         height: 16,
                         color: textColor,
                       ),
-              if (icon != null) const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
 
               Text(
                 label,

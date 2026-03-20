@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:semesta/public/extensions/context_extension.dart';
 
 class TextExpandable extends StatefulWidget {
   final String _text;
@@ -80,15 +81,8 @@ class _TextExpandableState extends State<TextExpandable> {
 
   @override
   Widget build(BuildContext context) {
-    Color textColor() {
-      if (context.isDarkMode) {
-        return Colors.white;
-      } else {
-        return Colors.black87;
-      }
-    }
-
-    final color = widget.textColor ?? textColor();
+    final textColor = context.isDarkMode ? Colors.white : Colors.black87;
+    final color = widget.textColor ?? textColor;
     final displayText = _expanded ? widget._text : _visibleText;
 
     return GestureDetector(
@@ -100,9 +94,9 @@ class _TextExpandableState extends State<TextExpandable> {
             if (_hasOverflow)
               TextSpan(
                 text: !_expanded ? '... Read more' : '',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.blueGrey,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: context.fw4,
                 ),
                 recognizer: TapGestureRecognizer()
                   ..onTap = () => setState(() => _expanded = !_expanded),

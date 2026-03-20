@@ -11,7 +11,7 @@ import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/main/imaged_render.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 class RepostEditor extends StatelessWidget {
@@ -36,20 +36,20 @@ class RepostEditor extends StatelessWidget {
   @override
   Widget build(BuildContext _) => WriterBuilder(
     _post,
-    (context, parent, actor) => PostEditor(
+    (context, _, parent, actor) => PostEditor(
       avatar: avatar,
       input: input,
       label: label,
       onChanged: onChanged,
       assets: assets,
       onRemove: onRemove,
-      bottom: DirectionY(
+      bottom: DY(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade300),
         ),
         children: [
-          DirectionY(
+          DY(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             children: [
               SamepleHeader(
@@ -64,7 +64,7 @@ class RepostEditor extends StatelessWidget {
                     parent.createdAt.toAgo,
                     style: TextStyle(
                       color: Colors.grey.shade500,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: context.fw5,
                     ),
                   ),
                 ],

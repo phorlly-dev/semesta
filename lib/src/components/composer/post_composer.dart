@@ -37,7 +37,7 @@ class PostComposer extends StatelessWidget {
     children: [
       ...children,
       SliverToBoxAdapter(child: const SizedBox(height: 8)),
-      SliverToBoxAdapter(child: _editor),
+      SliverFillRemaining(child: _editor),
     ],
   );
 

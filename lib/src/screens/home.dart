@@ -13,6 +13,7 @@ import 'package:semesta/src/components/layout/tab_sliver.dart';
 import 'package:semesta/src/partials/following_tab.dart';
 import 'package:semesta/src/partials/feeds_tab.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
+import 'package:semesta/src/widgets/extra/icon_menu.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -44,10 +45,11 @@ class HomeScreen extends StatelessWidget {
                   style: context.tl?.copyWith(color: context.primary),
                 ),
               ),
-              end: IconButton(
+              end: IconMenu(
                 color: context.outline,
-                onPressed: () => context.pushNamed(routes.find.name),
-                icon: Icon(Icons.search, size: 26),
+                onClick: () => context.pushNamed(routes.suggest.name),
+                icon: Icons.search,
+                size: 26,
               ),
             ),
 

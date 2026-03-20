@@ -3,7 +3,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 
 class TopBarSliver extends StatelessWidget implements PreferredSizeWidget {
   final double toolbar;
-  final double? expanded;
+  final double? expanded, startWidth;
   final bool snap, floating, pinned, lined, centered;
   final Widget? start, middle, end, flexible;
   final PreferredSizeWidget? bottom;
@@ -23,6 +23,7 @@ class TopBarSliver extends StatelessWidget implements PreferredSizeWidget {
     this.expanded,
     this.background,
     this.lined = true,
+    this.startWidth,
   });
 
   @override
@@ -36,6 +37,7 @@ class TopBarSliver extends StatelessWidget implements PreferredSizeWidget {
     centerTitle: centered,
     flexibleSpace: flexible,
     elevation: 0,
+    leadingWidth: startWidth,
     bottom: bottom,
     toolbarHeight: toolbar,
     expandedHeight: expanded,
@@ -44,7 +46,7 @@ class TopBarSliver extends StatelessWidget implements PreferredSizeWidget {
         ? LinearBorder.bottom(side: BorderSide(width: .2, color: context.hint))
         : null,
     surfaceTintColor: Colors.transparent,
-    actionsPadding: EdgeInsets.only(right: 6),
+    actionsPadding: EdgeInsets.only(right: 8),
     backgroundColor: background ?? context.card,
   );
 

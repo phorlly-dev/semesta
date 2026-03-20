@@ -7,8 +7,9 @@ import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
 import 'package:semesta/src/widgets/extra/animated_loader.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class MentiionPanel extends StatelessWidget {
   final String value;
@@ -24,86 +25,83 @@ class MentiionPanel extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final style = context.tm?.copyWith(overflow: TextOverflow.ellipsis);
+  Widget build(BuildContext _) => ValueListenableBuilder(
+    valueListenable: _mentions,
+    builder: (context, items, child) {
+      if (loading && items.isEmpty) {
+        return const AnimatedLoader(cupertino: true);
+      }
 
-    return ValueListenableBuilder(
-      valueListenable: _mentions,
-      builder: (_, items, child) {
-        if (items.isEmpty && !loading) {
-          return ListTile(
-            leading: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: context.primary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.search, color: Colors.white),
+      if (items.isEmpty && !loading && value.isNotEmpty) {
+        return ListTile(
+          leading: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: context.primary,
+              shape: BoxShape.circle,
             ),
-            title: Text("Find who you's looking for", style: style),
-            subtitle: Text('Search for the person you want to mention'),
-            onTap: () => onSelected?.call(value),
-          );
-        }
+            child: Icon(Icons.search, color: Colors.white),
+          ),
+          title: DisplayName("Find who you's looking for"),
+          subtitle: Text('Search for the person you want to mention'),
+          onTap: () => onSelected?.call(value),
+        );
+      }
 
-        return ListView.builder(
-          itemCount: items.length,
-          itemBuilder: (_, i) {
-            final item = items[i];
-            final mention = '@${item.uname}';
+      return ListView.builder(
+        itemCount: items.length,
+        itemBuilder: (_, i) {
+          final item = items[i];
+          final mention = '@${item.uname}';
 
-            return loading
-                ? const AnimatedLoader(cupertino: true)
-                : InkWell(
-                    child: DirectionY(
-                      size: MainAxisSize.min,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
+          return InkWell(
+            child: DY(
+              color: context.card,
+              size: MainAxisSize.min,
+              padding: EdgeInsets.only(left: 16, top: 8),
+              children: [
+                FollowBuilder(item.id, (_, _, status) {
+                  final label = status.banner;
+                  if (label.isEmpty) return const SizedBox.shrink();
+
+                  return FollowBanner(title: label, start: 24);
+                }),
+
+                SamepleHeader(
+                  spacing: 24,
+                  padding: EdgeInsets.only(),
+                  leading: AnimatedAvatar(
+                    padding: EdgeInsets.only(top: 6),
+                    MediaSource.network(item.url),
+                  ),
+                  children: [
+                    DX(
                       children: [
-                        FollowBuilder(item.id, (_, _, status) {
-                          final label = status.banner;
-                          if (label.isEmpty) return const SizedBox.shrink();
+                        DisplayName(item.name),
 
-                          return FollowBanner(title: label, start: 32);
-                        }),
-                        const SizedBox(height: 2),
-
-                        SamepleHeader(
-                          spacing: 24,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          leading: AnimatedAvatar(
-                            padding: EdgeInsets.only(top: 6),
-                            MediaSource.network(item.url),
+                        if (item.verified) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.verified,
+                            size: 14,
+                            color: context.primary,
                           ),
-                          children: [
-                            DirectionX(
-                              children: [
-                                DisplayName(item.name),
-
-                                if (item.verified) ...[
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.verified,
-                                    size: 14,
-                                    color: context.primary,
-                                  ),
-                                ],
-                              ],
-                            ),
-
-                            Username(item.uname),
-                          ],
-                        ),
+                        ],
                       ],
                     ),
-                    onTap: () => onSelected?.call(mention),
-                  );
-          },
-        );
-      },
-    );
-  }
+
+                    Username(item.uname),
+                    const SizedBox(height: 8),
+                    const Line(),
+                  ],
+                ),
+              ],
+            ),
+            onTap: () => onSelected?.call(mention),
+          );
+        },
+      );
+    },
+  );
 }

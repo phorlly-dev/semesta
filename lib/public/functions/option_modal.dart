@@ -45,8 +45,8 @@ class OptionModal {
                 icon: CombinedText(primary: 'Unfollow', secondary: '$name?'),
                 children: [Text(unfollow)],
                 onConfirm: () {
-                  context.pop();
                   actrl.toggleFollow(feed.uid);
+                  context.pop();
                 },
                 labelBtn: 'Unfollow',
                 iconBtn: Icons.person_remove_sharp,

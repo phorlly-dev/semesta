@@ -14,8 +14,8 @@ import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/imaged_render.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
 class CommentEditor extends StatelessWidget {
@@ -45,7 +45,7 @@ class CommentEditor extends StatelessWidget {
   @override
   Widget build(BuildContext _) => WriterBuilder(
     _post,
-    (context, parent, actor) => DirectionY(
+    (context, _, parent, actor) => DY(
       children: [
         StackedOverlap(
           firstChild: CustomPaint(
@@ -61,7 +61,7 @@ class CommentEditor extends StatelessWidget {
               padding: EdgeInsets.only(top: 8),
             ),
             children: [
-              DirectionX(
+              DX(
                 children: [
                   DisplayName(actor.name),
 
@@ -72,7 +72,7 @@ class CommentEditor extends StatelessWidget {
                     parent.createdAt.toAgo,
                     style: TextStyle(
                       color: Colors.grey.shade500,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: context.fw5,
                     ),
                   ),
                 ],

@@ -26,24 +26,22 @@ class GroupedOptions<T extends Object> extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return FormBuilderRadioGroup<T>(
-      decoration: InputDecoration(
-        labelText: label ?? toCapitalize(_name),
-        prefixIcon: icon != null
-            ? Icon(icon, color: context.hint, size: 20)
-            : null,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(),
-        ),
+  Widget build(BuildContext context) => FormBuilderRadioGroup<T>(
+    decoration: InputDecoration(
+      labelText: label ?? toCapitalize(_name),
+      prefixIcon: icon != null
+          ? Icon(icon, color: context.hint, size: 20)
+          : null,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(),
       ),
-      name: _name,
-      options: options,
-      onChanged: onChanged,
-      initialValue: initValue,
-      valueTransformer: onFormated,
-      validator: validate ?? FormBuilderValidators.required(),
-    );
-  }
+    ),
+    name: _name,
+    options: options,
+    onChanged: onChanged,
+    initialValue: initValue,
+    valueTransformer: onFormated,
+    validator: validate ?? FormBuilderValidators.required(),
+  );
 }

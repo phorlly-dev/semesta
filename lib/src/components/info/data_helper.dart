@@ -5,7 +5,7 @@ import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/utils/type_def.dart';
 import 'package:semesta/src/components/global/text_expandable.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DisplayName extends StatelessWidget {
@@ -66,7 +66,7 @@ class Status extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     crossAlignment: CrossAxisAlignment.center,
     spacing: 4,
     children: [
@@ -122,8 +122,9 @@ class MetaItem extends StatelessWidget {
   const MetaItem(this._icon, this._text, {super.key, this.size});
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     size: MainAxisSize.min,
+    padding: EdgeInsets.zero,
     crossAlignment: CrossAxisAlignment.center,
     children: [
       Icon(_icon, size: size ?? 16, color: context.hint),
@@ -145,7 +146,7 @@ class MetaLink extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     size: MainAxisSize.min,
     crossAlignment: CrossAxisAlignment.center,
     children: [
@@ -182,7 +183,7 @@ class FollowBanner extends StatelessWidget {
   const FollowBanner({super.key, this.title = 'Follows you', this.start = 32});
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     padding: EdgeInsets.only(left: start),
     children: [
       Icon(Icons.person, color: context.hint, size: 18),
@@ -191,7 +192,7 @@ class FollowBanner extends StatelessWidget {
       Text(
         title,
         style: context.bm?.copyWith(
-          fontWeight: FontWeight.w400,
+          fontWeight: context.fw4,
           color: context.hint,
         ),
       ),
@@ -204,14 +205,14 @@ class CombinedText extends StatelessWidget {
   const CombinedText({super.key, this.primary = '', this.secondary = ''});
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     spacing: 6,
     size: MainAxisSize.min,
     alignment: Alignment.center,
     crossAlignment: CrossAxisAlignment.center,
     children: [
       Text(primary, style: context.bl?.copyWith(color: context.outline)),
-      Text(secondary, style: context.tm?.copyWith(color: context.secondary)),
+      Text(secondary, style: context.tm?.copyWith(color: context.hint)),
     ],
   );
 }

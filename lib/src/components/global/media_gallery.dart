@@ -34,7 +34,7 @@ class MediaGallery extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: _media.length,
                 padding: EdgeInsetsDirectional.only(start: start, end: end),
-                separatorBuilder: (_, idx) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, index) => SizedBox(
                   width: context.width * 0.48,
                   child: MediaRender(

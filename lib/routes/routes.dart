@@ -76,13 +76,19 @@ class Routes extends ICachedRoutes
   RouteNode get favorite => user.child('liked', 'liked');
 
   @override
-  RouteNode get friendship => user.child('follow', 'follow');
+  RouteNode get friendship => user.child('followed', 'followed');
 
   @override
   RouteNode get profile => user.child('profile', 'profile');
 
   @override
   RouteNode get user => cached(() => const RouteNode('/user/:id', 'user'));
+
+  @override
+  RouteNode get suggest {
+    final path = '/users/suggestion';
+    return cached(() => RouteNode(path, 'users.suggestion'));
+  }
 
   ///Post routes
   @override
@@ -109,5 +115,7 @@ class Routes extends ICachedRoutes
   RouteNode get repost => posts.child('repost', 'repost');
 
   @override
-  RouteNode get find => cached(() => const RouteNode('/search', 'search'));
+  RouteNode get find {
+    return cached(() => const RouteNode('/find/content', 'find.content'));
+  }
 }

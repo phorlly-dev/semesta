@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DirectionY extends StatelessWidget {
+class DY extends StatelessWidget {
   final Color? color;
   final double spacing;
   final List<Widget> children;
@@ -11,7 +11,7 @@ class DirectionY extends StatelessWidget {
   final AlignmentGeometry? alignment;
   final MainAxisAlignment mainAlignment;
   final CrossAxisAlignment crossAlignment;
-  const DirectionY({
+  const DY({
     super.key,
     this.color,
     this.padding,
@@ -26,20 +26,18 @@ class DirectionY extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: color,
-      margin: margin,
-      padding: padding,
-      alignment: alignment,
-      decoration: decoration,
-      child: Column(
-        spacing: spacing,
-        mainAxisSize: size,
-        mainAxisAlignment: mainAlignment,
-        crossAxisAlignment: crossAlignment,
-        children: children,
-      ),
-    );
-  }
+  Widget build(BuildContext _) => Container(
+    color: color,
+    margin: margin,
+    padding: padding,
+    alignment: alignment,
+    decoration: decoration,
+    child: Column(
+      spacing: spacing,
+      mainAxisSize: size,
+      mainAxisAlignment: mainAlignment,
+      crossAxisAlignment: crossAlignment,
+      children: children,
+    ),
+  );
 }

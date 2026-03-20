@@ -54,4 +54,20 @@ enum Path {
     subsave = `${Table.post}/{pid}/${Table.reply}/{id}/${Table.save}/{uid}`,
 }
 
-export { Table, Path, Kind, Cud, Index };
+enum Command {
+    get_user = `SELECT * FROM users WHERE username ILIKE $1 OR name ILIKE $1 LIMIT 20`,
+    set_user = `INSERT INTO users(uid, username, name, verified, avatar)
+    VALUES($1, $2, $3, $4, $5)
+    ON CONFLICT (uid)
+    DO UPDATE SET username=$2, name=$3, verified=$4, avatar=$5`,
+}
+
+enum Secret {
+    id = "ZI4P5X10V8",
+    key = "05db9c80fe857c3236314215855646a2",
+    pwd = "|bTTlLU4ciC=D*=i",
+    udb = "postgres",
+    iname = "kt78-dcd58:asia-southeast1:search",
+}
+
+export { Table, Path, Kind, Cud, Index, Command, Secret };

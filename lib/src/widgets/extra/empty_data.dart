@@ -6,20 +6,15 @@ class EmptyData extends StatelessWidget {
   const EmptyData(this._message, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Wrap(
-        runSpacing: 6,
-        direction: Axis.vertical,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text("Empty", style: context.texts.titleMedium),
-          Text(
-            _message,
-            style: context.bl?.copyWith(fontWeight: FontWeight.w400),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: Wrap(
+      runSpacing: 6,
+      direction: Axis.vertical,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text("Empty", style: context.texts.titleMedium),
+        Text(_message, style: context.bl?.copyWith(fontWeight: context.fw4)),
+      ],
+    ),
+  );
 }

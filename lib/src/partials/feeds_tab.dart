@@ -20,7 +20,7 @@ class FeedsTab extends StatefulWidget {
 class _FeedsTabState extends State<FeedsTab> {
   final _key = getKey();
   final _fetched = pctrl.loadMoreForYou;
-  Cacher<FeedView> get _states => pctrl.stateFor(_key);
+  Cacher<FeedView> get _states => pctrl.statesFor(_key);
 
   @override
   void initState() {

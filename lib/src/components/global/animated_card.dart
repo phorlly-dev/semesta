@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class AnimatedCard extends StatelessWidget {
   final int count;
@@ -19,10 +19,10 @@ class _FeedSkeleton extends StatelessWidget {
   const _FeedSkeleton();
 
   @override
-  Widget build(BuildContext _) => DirectionY(
+  Widget build(BuildContext _) => DY(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     children: [
-      DirectionX(
+      DX(
         children: [
           const _SkeletonWave(
             width: 44,
@@ -30,7 +30,7 @@ class _FeedSkeleton extends StatelessWidget {
             radius: BorderRadius.all(Radius.circular(22)),
           ),
           const SizedBox(width: 12),
-          DirectionY(
+          DY(
             children: const [
               _SkeletonWave(width: 120, height: 14),
               SizedBox(height: 6),

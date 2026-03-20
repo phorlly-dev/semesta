@@ -18,10 +18,11 @@ typedef AsError = void Function(Object error, StackTrace stack);
 typedef Doc<T> = DocumentSnapshot<T>;
 typedef SyncDoc<T> = Sync<Doc<T>>;
 typedef Ask<T> = QuerySnapshot<T>;
+typedef AskDoc<T> = QueryDocumentSnapshot<T>;
 
 typedef Callback<T> = T Function();
 typedef Def<R> = Wait<R> Function();
 typedef Defo<T, R> = R Function(T value);
 typedef Defox<P, S, R> = R Function(P primary, S secondary);
 typedef PgCtrl<T> = PagingController<int, T>;
-typedef SyncLatest = CombineLatestStream;
+typedef SyncLatest<T, R> = CombineLatestStream<T, R>;

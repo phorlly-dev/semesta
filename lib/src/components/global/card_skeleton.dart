@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class CardSkeleton extends StatelessWidget {
   const CardSkeleton({super.key});
@@ -10,7 +10,7 @@ class CardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.divider.withValues(alpha: .15);
-    return DirectionY(
+    return DY(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       spacing: 12,
       crossAlignment: CrossAxisAlignment.start,
@@ -47,7 +47,7 @@ class _ContentSkeleton extends StatelessWidget {
   const _ContentSkeleton(this._color);
 
   @override
-  Widget build(BuildContext _) => DirectionY(
+  Widget build(BuildContext _) => DY(
     children: [
       Container(height: 14, width: double.infinity, color: _color),
       const SizedBox(height: 8),
@@ -76,7 +76,7 @@ class _FooterSkeleton extends StatelessWidget {
   const _FooterSkeleton(this._color);
 
   @override
-  Widget build(BuildContext _) => DirectionX(
+  Widget build(BuildContext _) => DX(
     padding: const EdgeInsets.only(right: 16),
     children: List.generate(
       4,

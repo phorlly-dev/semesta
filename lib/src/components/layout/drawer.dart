@@ -3,17 +3,19 @@ import 'package:get/get_utils/get_utils.dart';
 import 'package:go_router/go_router.dart';
 import 'package:semesta/app/models/author.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
+import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
+import 'package:semesta/src/widgets/extra/icon_menu.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
 import 'package:semesta/src/widgets/extra/animated_count.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class AppDrawer extends StatelessWidget {
   final Author _user;
@@ -28,11 +30,11 @@ class AppDrawer extends StatelessWidget {
         bottomRight: Radius.circular(16),
       ),
     ),
-    child: DirectionY(
+    child: DY(
       children: [
         _UserInfo(_user),
 
-        const BreakSection(height: 24),
+        const Line(height: 24),
 
         // Menu
         _MenuItems(_user),
@@ -51,11 +53,11 @@ class _UserInfo extends StatelessWidget {
   const _UserInfo(this._user);
 
   @override
-  Widget build(BuildContext context) => DirectionY(
+  Widget build(BuildContext context) => DY(
     margin: EdgeInsets.only(left: 24, right: 12, top: 16),
     children: [
       // Header
-      DirectionX(
+      DX(
         children: [
           AnimatedAvatar(
             MediaSource.network(_user.media.url),
@@ -75,7 +77,7 @@ class _UserInfo extends StatelessWidget {
       ),
 
       Animated(
-        child: DirectionY(
+        child: DY(
           size: MainAxisSize.min,
           children: [DisplayName(_user.name), Username(_user.uname)],
         ),
@@ -86,7 +88,7 @@ class _UserInfo extends StatelessWidget {
       ),
 
       const SizedBox(height: 8),
-      DirectionX(
+      DX(
         spacing: 12,
         children: [_countState(context), _countState(context, false)],
       ),
@@ -122,7 +124,7 @@ class _MenuItems extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = 24.0;
     final uid = _user.id;
-    final text = context.tm?.copyWith(fontWeight: FontWeight.bold);
+    final text = context.tm?.copyWith(fontWeight: context.fw7);
 
     return Expanded(
       child: ListView(
@@ -157,7 +159,7 @@ class _MenuItems extends StatelessWidget {
             onTap: () => context.openById(routes.favorite, uid),
           ),
 
-          const BreakSection(),
+          const Line(),
 
           ExpansionTile(
             title: const Text(
@@ -188,22 +190,24 @@ class _ThemeMode extends StatelessWidget {
   const _ThemeMode();
 
   @override
-  Widget build(BuildContext context) => DirectionX(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
+  Widget build(BuildContext context) => DX(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
     mainAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      IconButton(
-        tooltip: 'Theme',
-        icon: Icon(context.isDarkMode ? Icons.light_mode : Icons.dark_mode),
-        onPressed: context.toggleTheme,
-        iconSize: 24,
+      IconMenu(
+        size: 24,
+        color: context.onSurface,
+        icon: context.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+        onClick: context.toggleTheme,
       ),
-
-      IconButton(
-        tooltip: 'Logout',
-        onPressed: octrl.logout,
+      IconMenu(
+        size: 24,
+        icon: Icons.logout,
         color: context.error,
-        icon: const Icon(Icons.logout, size: 24),
+        onClick: () async {
+          await waiting([actrl.reset(), pctrl.reset(), uctrl.reset()]);
+          await octrl.logout();
+        },
       ),
     ],
   );

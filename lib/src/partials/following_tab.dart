@@ -9,15 +9,16 @@ class FollowingTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext _) {
+    final data = pctrl.loadMoreFollowing;
     final kf = getKey(id: pctrl.currentUid, screen: Screen.following);
     return CachedTab(
       keyId: kf,
       controller: pctrl,
-      cache: pctrl.stateFor(kf),
+      cache: pctrl.statesFor(kf),
       message: "There's no posts in following yet.",
-      onInit: pctrl.loadMoreFollowing,
-      onMore: () => pctrl.loadMoreFollowing(),
-      onRefresh: () => pctrl.loadMoreFollowing(size: 100),
+      onInit: data,
+      onMore: data,
+      onRefresh: () => data(100),
       builder: (item) => FeedThreaded(item),
     );
   }

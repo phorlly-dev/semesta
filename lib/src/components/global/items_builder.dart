@@ -13,7 +13,7 @@ class ItemsBuilder extends StatelessWidget {
   final String keyId;
   final IndexedWidgetBuilder builder;
   final List<Widget> children;
-  final bool loading, loadingNext, nil, grid, scrollable;
+  final bool loading, loadingNext, hasParent, nil, grid, scrollable;
   final AsDef? onRefresh;
   final ScrollController? scroller;
   final VoidCallback onMore;
@@ -36,6 +36,7 @@ class ItemsBuilder extends StatelessWidget {
     required this.onMore,
     required this.builder,
     this.children = const [],
+    this.hasParent = false,
   });
 
   @override
@@ -48,6 +49,7 @@ class ItemsBuilder extends StatelessWidget {
 
   Widget get _scrollView {
     final scrollView = ListScrollable(
+      hasParent: hasParent,
       controller: scroller,
       scrollable: scrollable,
       margin: grid ? null : const EdgeInsets.only(bottom: 16, top: 8),
@@ -75,27 +77,12 @@ class ItemsBuilder extends StatelessWidget {
       ),
 
     ...children,
+    ..._options,
 
     _sliver,
   ];
 
   Widget get _sliver {
-    if (loading && nil) {
-      return SliverFillRemaining(child: const AnimatedCard());
-    }
-
-    if (nil && !loading) {
-      return SliverFillRemaining(
-        child: EmptyData(message ?? "There's no data yet."),
-      );
-    }
-
-    if (error.notNil) {
-      return SliverFillRemaining(
-        child: OccurredError(onRetry: onRetry, message: error),
-      );
-    }
-
     if (grid) {
       return SliverGrid(
         delegate: _delegate,
@@ -113,5 +100,15 @@ class ItemsBuilder extends StatelessWidget {
 
   SliverChildBuilderDelegate get _delegate {
     return SliverChildBuilderDelegate(builder, childCount: counter);
+  }
+
+  List<Widget> get _options {
+    final options = [
+      if (loading && nil) const AnimatedCard(),
+      if (error.notNil) OccurredError(onRetry: onRetry, message: error),
+      if (nil && !loading) EmptyData(message ?? "There's no data yet."),
+    ];
+
+    return options.map((e) => SliverFillRemaining(child: e)).toList();
   }
 }

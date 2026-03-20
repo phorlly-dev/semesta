@@ -6,8 +6,8 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/global/media_gallery.dart';
 import 'package:semesta/src/components/post/actions_bar.dart';
 import 'package:semesta/src/components/post/status_bar.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class CorePostCard extends StatelessWidget {
@@ -37,7 +37,7 @@ class CorePostCard extends StatelessWidget {
 
     return VisibilityDetector(
       key: ValueKey('view-${model.id}'),
-      child: DirectionY(
+      child: DY(
         children: [
           ?above,
           StatusBar(
@@ -51,7 +51,7 @@ class CorePostCard extends StatelessWidget {
           ),
 
           InkWell(
-            child: DirectionY(
+            child: DY(
               children: [
                 if (media.isNotEmpty)
                   MediaGallery(media, id: model.id, ratio: ratio, start: 60),
@@ -65,7 +65,7 @@ class CorePostCard extends StatelessWidget {
           ),
           ActionsBar(model, start: 60),
 
-          if (!primary) const BreakSection(),
+          if (!primary) const Line(),
           const SizedBox(height: 6),
         ],
       ),

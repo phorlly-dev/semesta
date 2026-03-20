@@ -109,4 +109,13 @@ class MediaSource {
   factory MediaSource.asset(String assetPath) {
     return MediaSource._(MediaSourceType.asset, assetPath);
   }
+
+  factory MediaSource.render(
+    String path, [
+    MediaSourceType type = MediaSourceType.network,
+  ]) => switch (type) {
+    MediaSourceType.network => MediaSource.network(path),
+    MediaSourceType.file => MediaSource.file(path),
+    MediaSourceType.asset => MediaSource.asset(path),
+  };
 }

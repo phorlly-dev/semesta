@@ -128,7 +128,7 @@ class Feed extends IModel<Feed> {
     'location': location.trim(),
     'hashtags': hashtags,
     'mentions': mentions,
-    'media': media.map((e) => e.toPayload()),
+    'media': media.map((e) => e.toPayload()).toList(),
     'stats': stats.toPayload(),
     'visible': visible.name,
   };

@@ -5,15 +5,13 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/functions/media_saving.dart';
-import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
+import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/components/post/actions_bar.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 import 'package:sn_progress_dialog/progress_dialog.dart';
-
-// AIzaSyBM_V7DErwuC6Nk7EsDpG2Eupbmn7wNggc
 
 class ImagedPreview extends StatefulWidget {
   final String id;
@@ -96,7 +94,7 @@ class _ImagedPreviewState extends State<ImagedPreview> {
                   bottom: 24,
                   left: 0,
                   right: 0,
-                  child: DirectionX(
+                  child: DX(
                     mainAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       _media.length,
@@ -118,7 +116,7 @@ class _ImagedPreviewState extends State<ImagedPreview> {
               //  Top floating app bar
               if (_toggle)
                 SafeArea(
-                  child: DirectionX(
+                  child: DX(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -166,34 +164,30 @@ class _ImagedPreviewState extends State<ImagedPreview> {
     bottom: 0,
     child: SafeArea(
       top: false,
-      child: FutureBuilder(
-        future: pctrl.loadFeed(widget.id),
-        builder: (_, snapshot) {
-          if (!snapshot.hasData) return const SizedBox.shrink();
-
-          final data = snapshot.data!;
-          return ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                ),
-                child: ActionsBar(
-                  data,
-                  start: 24,
-                  end: 24,
-                  top: 24,
-                  bottom: 32,
-                  color: Colors.white,
+      child: FeedBuilder(
+        widget.id,
+        loadingState: const SizedBox.shrink(),
+        (_, item) => ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(12),
                 ),
               ),
+              child: ActionsBar(
+                item,
+                start: 24,
+                end: 24,
+                top: 24,
+                bottom: 32,
+                color: Colors.white,
+              ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     ),
   );
@@ -212,18 +206,16 @@ class _CircleButton extends StatelessWidget {
   const _CircleButton(this._icon, {this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.4),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(_icon, color: Colors.white),
+  Widget build(BuildContext _) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.4),
+        shape: BoxShape.circle,
       ),
-    );
-  }
+      child: Icon(_icon, color: Colors.white),
+    ),
+  );
 }

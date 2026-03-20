@@ -1,5 +1,7 @@
 import 'package:semesta/public/extensions/json_extension.dart';
+import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
+import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 class StatsCount {
@@ -57,6 +59,8 @@ class StatsCount {
     share: share ?? this.share,
     view: view ?? this.view,
   );
+
+  int get refeed => quote + repost;
 }
 
 class DailyCount {
@@ -83,5 +87,25 @@ class DailyCount {
     'id': id,
     'count': count,
     'created_at': createdAt ?? serverTime,
+  };
+}
+
+class StatsView {
+  final String id;
+  final int post;
+  final int media;
+  const StatsView({this.id = '', this.post = 0, this.media = 0});
+
+  StatsView copyWith({String? id, int? post, int? media}) {
+    return StatsView(
+      id: id ?? this.id,
+      post: post ?? this.post,
+      media: media ?? this.media,
+    );
+  }
+
+  CountState countStats([int index = 0]) => switch (index) {
+    2 => CountState.render(media, FeedKind.media),
+    _ => CountState.render(post),
   };
 }

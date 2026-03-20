@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:semesta/app/controllers/highlight_controller.dart';
-import 'package:semesta/app/models/hashtag.dart';
-import 'package:semesta/app/models/mention.dart';
 import 'package:semesta/app/services/cached_service.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/controller_extension.dart';
@@ -22,9 +19,9 @@ import 'package:semesta/src/components/layout/stacked_overlap.dart';
 import 'package:semesta/src/widgets/main/grouped_actions.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
 import 'package:semesta/src/widgets/extra/animated_button.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class GenericComposer extends StatefulWidget {
   final Feed? parent;
@@ -37,17 +34,15 @@ class GenericComposer extends StatefulWidget {
 
 class _GenericComposerState extends State<GenericComposer> {
   late ResolveAction _action;
-  late final HighlightController _input;
   var _option = Visible.everyone;
   var _visible = VisibleToPost.public();
-  final _mentions = ValueNotifier<List<Mention>>([]);
-  final _hashtags = ValueNotifier<List<Hashtag>>([]);
+  late final HighlightController _input;
 
   @override
   void initState() {
+    super.initState();
     _input = grepo.input;
     _action = ResolveAction(widget._type);
-    super.initState();
   }
 
   void _submit() {
@@ -102,159 +97,155 @@ class _GenericComposerState extends State<GenericComposer> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final files = grepo.assets;
-      final author = pctrl.currentUser;
+  Widget build(BuildContext context) => Obx(() {
+    final files = grepo.assets;
+    final author = pctrl.currentUser;
 
-      final content = pctrl.message.value;
-      final loading = pctrl.isLoading.value;
-      final mentioned = grepo.mentioned.value;
-      final hashtaged = grepo.hashtaged.value;
-      final paneled = grepo.showPanel;
+    final content = pctrl.message.value;
+    final loading = pctrl.isLoading.value;
+    final mentioned = grepo.mentioned.value;
+    final hashtaged = grepo.hashtaged.value;
+    final paneled = grepo.showPanel;
 
-      // ✅ hide or disable button if text + files empty
-      final hasContent = content.isNotEmpty || files.isNotEmpty;
-      final isReply = widget._type == Create.reply;
-      final isRepost = widget._type == Create.quote && !hasContent;
-      final color = isRepost ? Colors.lightBlueAccent : Colors.blueAccent[100];
+    // ✅ hide or disable button if text + files empty
+    final hasContent = content.isNotEmpty || files.isNotEmpty;
+    final isReply = widget._type == Create.reply;
+    final isRepost = widget._type == Create.quote && !hasContent;
+    final color = isRepost ? Colors.lightBlueAccent : Colors.blueAccent[100];
 
-      return Overlapping(
-        loading: loading,
-        message: 'Posting',
-        child: PageLayout(
-          color: context.card,
+    final loader = grepo.loading.value;
+    final data = grepo.element.value;
+    final top = context.height * .56;
 
-          // ---- Main content ----
-          content: StackedOverlap(
-            firstChild: PostComposer(
-              author,
-              input: _input,
-              parent: widget.parent,
-              assets: files.toList(),
-              label: _action.getLabel,
-              onRemove: (index) => files.removeAt(index),
-              isReply: isReply,
-              onChanged: (value) {
-                pctrl.message.value = value;
-                grepo.onValChanged(
-                  value,
-                  onMetion: (mentions) => _mentions.value = mentions,
-                  onHashtag: (hashtags) => _hashtags.value = hashtags,
-                );
-              },
-              children: [
-                TopBarSliver(
-                  pinned: true,
-                  middle: Text(_action.getTitle),
-                  end: AnimatedButton(
-                    onPressed: !hasContent ? null : _submit,
-                    bgColor: !hasContent
-                        ? Colors.lightBlueAccent
-                        : Colors.blueAccent,
-                    label: loading ? 'Posting...' : _action.getActionLabel,
-                    textColor: Colors.white,
-                  ),
+    return Overlapping(
+      loading: loading,
+      message: 'Posting',
+      child: PageLayout(
+        color: context.card,
+
+        // ---- Main content ----
+        content: StackedOverlap(
+          firstChild: PostComposer(
+            author,
+            input: _input,
+            parent: widget.parent,
+            assets: files.toList(),
+            label: _action.getLabel,
+            onRemove: (index) => files.removeAt(index),
+            isReply: isReply,
+            onChanged: (value) {
+              if (value.isEmpty) grepo.hidePanel();
+
+              grepo.onValChanged(value);
+              pctrl.message.value = value;
+            },
+            children: [
+              TopBarSliver(
+                pinned: true,
+                middle: Text(_action.getTitle),
+                end: AnimatedButton(
+                  onPressed: !hasContent ? null : _submit,
+                  bgColor: !hasContent
+                      ? Colors.lightBlueAccent
+                      : Colors.blueAccent,
+                  label: loading ? 'Posting...' : _action.getActionLabel,
+                  textColor: Colors.white,
                 ),
+              ),
 
-                SliverToBoxAdapter(child: const SizedBox(height: 8)),
-              ],
-            ),
-            nextChild: paneled
-                ? Positioned(
-                    top: .6.sh,
-                    left: 0,
-                    right: 0,
-                    child: DirectionY(
-                      color: context.card,
-                      size: MainAxisSize.min,
-                      children: [
-                        const BreakSection(height: 1, bold: .5),
-
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: context.height * .5,
-                          ),
-                          child: mentioned
-                              ? MentiionPanel(
-                                  _mentions,
-                                  value: grepo.element.value,
-                                  loading: grepo.loading.value,
-                                  onSelected: (value) {
-                                    grepo.insertToken(value);
-                                    _mentions.value = [];
-                                  },
-                                )
-                              : hashtaged
-                              ? HashtagPanel(
-                                  hashtags: _hashtags,
-                                  value: grepo.element.value,
-                                  loading: grepo.loading.value,
-                                  onSelected: (value) {
-                                    grepo.insertToken(value);
-                                    _hashtags.value = [];
-                                  },
-                                )
-                              : null,
-                        ),
-                      ],
-                    ),
-                  )
-                : null,
+              SliverToBoxAdapter(child: const SizedBox(height: 8)),
+            ],
           ),
+          nextChild: paneled
+              ? Positioned(
+                  top: top,
+                  left: 0,
+                  right: 0,
+                  child: DY(
+                    children: [
+                      if (!loader) const Line(height: 1, bold: .5),
 
-          // ✅ Fixed bottom actions
-          footer: !paneled
-              ? DirectionY(
-                  size: MainAxisSize.min,
-                  children: [
-                    // ---- Privacy row ----
-                    if (!isReply) ...[
-                      OptionButton(
-                        "${_visible.label} can reply",
-                        icon: _visible.icon,
-                        color: color,
-                        canPop: false,
-                        style: context.bm?.copyWith(color: color),
-                        sizeIcon: 18,
-                        onTap: isRepost
-                            ? null
-                            : () => context.openVisible(_option, (opt) {
-                                setState(() {
-                                  _option = opt;
-                                  _visible = VisibleToPost.render(_option);
-                                });
-                              }),
-                      ),
+                      if (mentioned)
+                        _panel(
+                          MentiionPanel(
+                            grepo.mentions,
+                            value: data,
+                            loading: loader,
+                            onSelected: grepo.insertToken,
+                          ),
+                          top,
+                        ),
+
+                      if (hashtaged)
+                        _panel(
+                          HashtagPanel(
+                            hashtags: grepo.hashtags,
+                            value: data,
+                            loading: loader,
+                            onSelected: grepo.insertToken,
+                          ),
+                          top,
+                        ),
                     ],
-                    const BreakSection(),
-
-                    GroupedActions(
-                      onMedia: () => context.mediaPicker(),
-                      onCamera: () {
-                        context.mediaPicker(from: PickMedia.camera);
-                      },
-                    ),
-
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                 )
               : null,
         ),
-      );
-    });
-  }
+
+        // ✅ Fixed bottom actions
+        footer: !paneled
+            ? DY(
+                size: MainAxisSize.min,
+                children: [
+                  // ---- Privacy row ----
+                  if (!isReply) ...[
+                    OptionButton(
+                      "${_visible.label} can reply",
+                      icon: _visible.icon,
+                      color: color,
+                      canPop: false,
+                      style: context.bm?.copyWith(color: color),
+                      sizeIcon: 18,
+                      onTap: isRepost
+                          ? null
+                          : () => context.openVisible(_option, (opt) {
+                              setState(() {
+                                _option = opt;
+                                _visible = VisibleToPost.render(_option);
+                              });
+                            }),
+                    ),
+                  ],
+                  const Line(),
+
+                  GroupedActions(
+                    onMedia: () => context.mediaPicker(),
+                    onCamera: () {
+                      context.mediaPicker(from: PickMedia.camera);
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
+                ],
+              )
+            : null,
+      ),
+    );
+  });
+
+  Widget _panel(Widget child, double start) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: context.height - start),
+    child: child,
+  );
 
   @override
   void dispose() {
     _input.clear();
-    _mentions.value = [];
-    _hashtags.value = [];
     grepo
       ..hidePanel()
       ..input.clear()
       ..assets.clear();
-    pctrl.message.value = '';
+    pctrl.message.nil();
     super.dispose();
   }
 }

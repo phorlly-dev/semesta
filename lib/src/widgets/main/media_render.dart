@@ -23,17 +23,13 @@ class MediaRender extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: borderRadius ?? BorderRadius.circular(radius),
-      child: _media.mp4
-          ? VideoPlayable(MediaSource.network(_media.url))
-          : CustomImage(
-              MediaSource.network(_media.url),
-              onTap: () async {
-                await context.openPreview(routes.media, id, initIndex);
-              },
-            ),
-    );
-  }
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: borderRadius ?? BorderRadius.circular(radius),
+    child: _media.mp4
+        ? VideoPlayable(MediaSource.network(_media.url))
+        : CustomImage(
+            MediaSource.network(_media.url),
+            onTap: () => context.openPreview(routes.media, id, initIndex),
+          ),
+  );
 }

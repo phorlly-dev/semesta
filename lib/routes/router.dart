@@ -14,7 +14,8 @@ import 'package:semesta/src/pages/commnet_post.dart';
 import 'package:semesta/src/pages/create_post.dart';
 import 'package:semesta/src/pages/edit_post.dart';
 import 'package:semesta/src/pages/edit_profile.dart';
-import 'package:semesta/src/pages/find_content.dart';
+import 'package:semesta/src/pages/search_content.dart';
+import 'package:semesta/src/pages/user_suggestion.dart';
 import 'package:semesta/src/pages/user_follow.dart';
 import 'package:semesta/src/pages/image_preview.dart';
 import 'package:semesta/src/pages/liked_posts.dart';
@@ -75,7 +76,25 @@ class AppRouter extends Routes {
       StatefulShellRoute.indexedStack(
         builder: (_, state, shell) => AppLayout(shell),
         branches: [
-          branch(home, const HomeScreen()),
+          branch(
+            home,
+            const HomeScreen(),
+            routes: [
+              route(
+                suggest,
+                pageBuilder: (_, state) {
+                  return TransitionPage(child: UserSuggestionPage());
+                },
+              ),
+              route(
+                find,
+                pageBuilder: (_, state) => TransitionPage(
+                  style: TransitionStyle.bottomToTop,
+                  child: SearchContentPage(),
+                ),
+              ),
+            ],
+          ),
           branch(reel, const ReelsScreen()),
           branch(explore, const ExploreScreen()),
           branch(notify, const NotificationsScreen()),
@@ -158,7 +177,6 @@ class AppRouter extends Routes {
           ),
         ),
       ),
-
       route(
         detail,
         pageBuilder: (_, state) {
@@ -182,10 +200,6 @@ class AppRouter extends Routes {
           style: TransitionStyle.bottomToTop,
           child: EditProfilePage(state.pathOrQuery('id')),
         ),
-      ),
-      route(
-        find,
-        pageBuilder: (_, state) => TransitionPage(child: FindContentPage()),
       ),
     ],
     extraCodec: const JsonCodec(),

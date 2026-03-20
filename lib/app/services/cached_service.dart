@@ -1,8 +1,6 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
-import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:croppy/croppy.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:semesta/app/controllers/highlight_controller.dart';
-import 'package:semesta/app/models/hashtag.dart';
-import 'package:semesta/app/models/mention.dart';
 import 'package:semesta/public/extensions/file_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
@@ -27,25 +22,10 @@ typedef Filer = Rxn<File>;
 enum PickMedia { camera, gallery }
 
 abstract mixin class ICachedService {
-  final element = ''.obs;
-  final loading = false.obs;
-  final mentioned = false.obs;
-  final hashtaged = false.obs;
-  final input = HighlightController();
-
+  final dio = Dio();
   final rand = Random();
-  late final Dio dio = Dio();
+  final _cache = nilJ<Filer>();
   final assets = <AssetEntity>[].obs;
-  final Mapper<Filer> _cache = {};
-
-  bool get showPanel {
-    final has = element.value.isNotEmpty;
-    if ((mentioned.value || hashtaged.value || has) && !loading.value) {
-      return true;
-    } else {
-      return false;
-    }
-  }
 
   CancelToken? _cancelToken;
   Filer cacheFor(String key) {
@@ -63,12 +43,6 @@ abstract mixin class ICachedService {
     if (items.isEmpty) return 'unknown';
     return items[rand.nextInt(items.length)];
   }
-
-  HitsSearcher searcher(String indexName) => HitsSearcher(
-    applicationID: 'ZI4P5X10V8',
-    apiKey: '7efa52f835c19b7f73271a1ff7fa5bcd',
-    indexName: indexName,
-  );
 
   Waits<LocationSuggestion> fetchPlaces(String input) async {
     _cancelToken?.cancel();
@@ -157,78 +131,6 @@ abstract mixin class ICachedService {
     return has;
   }
 
-  Timer? _debounce;
-  void onValChanged(
-    String value, {
-    ValueChanged<List<Mention>>? onMetion,
-    ValueChanged<List<Hashtag>>? onHashtag,
-  }) {
-    _debounce?.cancel();
-    final cursor = _cursor;
-    if (cursor < 0) return;
-
-    final mentions = <Mention>[];
-    final hastags = <Hashtag>[];
-    _debounce = Timer(Durations.medium2, () async {
-      loading.value = true;
-      try {
-        element.value = '';
-        final prefix = value.trigger(cursor);
-        final text = value.substring(0, cursor);
-
-        if (prefix == '@') {
-          mentioned.value = true;
-          hashtaged.value = false;
-
-          final match = text.matchedFirst(r'@(\w*)$');
-          if (match != null) {
-            final groped = match.group(1)!;
-            element.value = '@$groped';
-            mentions.addAll(await uctrl.loadMentions(groped));
-            onMetion?.call(mentions);
-          }
-        } else if (prefix == '#') {
-          hashtaged.value = true;
-          mentioned.value = false;
-
-          final match = text.matchedFirst(r'#(\w*)$');
-          if (match != null) {
-            final groped = match.group(1)!;
-            element.value = '#$groped';
-            hastags.addAll(await pctrl.loadHashtags(groped));
-            onHashtag?.call(hastags);
-          }
-        } else {
-          hidePanel();
-        }
-      } catch (_) {
-        mentions.clear();
-        hastags.clear();
-        hidePanel();
-      } finally {
-        loading.value = false;
-      }
-    });
-  }
-
-  void insertToken(String value) {
-    final cursor = _cursor;
-    final text = input.text;
-
-    final before = text.substring(0, cursor);
-    final after = text.substring(cursor);
-    final match = before.matchedFirst();
-    if (match == null) return;
-
-    final start = match.start + match.group(1)!.length;
-    input.value = TextEditingValue(
-      text: text.replaceRange(start, cursor, '$value ') + after,
-      selection: TextSelection.collapsed(offset: start + value.length + 1),
-    );
-
-    hidePanel();
-  }
-
   Wait<File> _formatedFile(CropImageResult cropped, [String? fileName]) async {
     final byte = await cropped.uiImage.toByteData(format: ImageByteFormat.png);
     if (byte == null) {
@@ -240,18 +142,5 @@ abstract mixin class ICachedService {
     await file.writeAsBytes(byte.buffer.asUint8List());
 
     return file;
-  }
-
-  void hidePanel() {
-    hashtaged.value = false;
-    mentioned.value = false;
-    element.value = '';
-  }
-
-  int get _cursor {
-    final selection = input.selection;
-    final cursor = selection.baseOffset;
-
-    return cursor;
   }
 }

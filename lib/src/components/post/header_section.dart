@@ -11,8 +11,8 @@ import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/main/follow_button.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:semesta/src/widgets/extra/icon_menu.dart';
 
 class HeaderSection extends StatelessWidget {
@@ -29,7 +29,7 @@ class HeaderSection extends StatelessWidget {
     final uname = user.uname;
     final authed = pctrl.currentedUser(uid);
 
-    return DirectionY(
+    return DY(
       children: [
         RepostedBanner(model.toTarget),
 
@@ -91,7 +91,7 @@ class HeaderSection extends StatelessWidget {
             ),
           ],
           children: [
-            DirectionX(
+            DX(
               crossAlignment: CrossAxisAlignment.center,
               children: [
                 DisplayName(user.name),

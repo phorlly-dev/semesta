@@ -4,14 +4,14 @@ import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/src/components/global/media_gallery.dart';
 import 'package:semesta/src/components/global/text_expandable.dart';
 import 'package:semesta/src/components/info/referenced_to_post.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class ContentSection extends StatelessWidget {
   final Feed _post;
   const ContentSection(this._post, {super.key});
 
   @override
-  Widget build(BuildContext _) => DirectionY(
+  Widget build(BuildContext _) => DY(
     padding: const EdgeInsets.symmetric(horizontal: 16),
     children: [
       if (_post.hasComment) ...[

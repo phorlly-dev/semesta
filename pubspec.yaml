@@ -51,6 +51,7 @@ dependencies:
     faker:
     wechat_camera_picker:
     rxdart:
+    intl:
     video_thumbnail:
     lazy_load_scrollview:
     path_provider:

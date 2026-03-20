@@ -20,31 +20,29 @@ class ImagedRender extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: borderRadius ?? BorderRadius.circular(8),
-      child: AspectRatio(
-        aspectRatio: 1.5,
-        child: StackedOverlap(
-          alignment: Alignment.center,
-          firstChild: CustomImage(
-            MediaSource.network(_media.img ? _media.url : _media.others[0]),
-            onTap: onTap,
-          ),
-          nextChild: _media.mp4
-              ? Container(
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                  ),
-                  child: Icon(
-                    Icons.play_circle_outline,
-                    size: size ?? 64,
-                    color: context.scaffold,
-                  ),
-                )
-              : null,
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: borderRadius ?? BorderRadius.circular(8),
+    child: AspectRatio(
+      aspectRatio: 1.5,
+      child: StackedOverlap(
+        alignment: Alignment.center,
+        firstChild: CustomImage(
+          MediaSource.network(_media.img ? _media.url : _media.others[0]),
+          onTap: onTap,
         ),
+        nextChild: _media.mp4
+            ? Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.3),
+                ),
+                child: Icon(
+                  Icons.play_circle_outline,
+                  size: size ?? 64,
+                  color: context.scaffold,
+                ),
+              )
+            : null,
       ),
-    );
-  }
+    ),
+  );
 }

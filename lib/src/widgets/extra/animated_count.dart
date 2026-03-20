@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/extensions/integer_extension.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
+import 'package:semesta/src/widgets/extra/rolling_counter.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class AnimatedCount extends StatelessWidget {
   final int _value;
@@ -26,27 +26,30 @@ class AnimatedCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = CountState.render(_value, kind);
-    return Animated(
-      onTap: onTap,
-      child: DirectionX(
-        spacing: space,
-        children: [
-          Text(
-            detailed ? state.value.toString() : state.value.format,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
+    if (state.value > 0) {
+      return Animated(
+        onTap: onTap,
+        child: DX(
+          spacing: space,
+          children: [
+            RollingCounter(
+              state.value,
+              detailed: detailed,
               color: context.onSurface,
+              bold: context.fw6,
             ),
-          ),
-          Text(
-            state.key,
-            style: TextStyle(
-              color: color ?? context.outline,
-              fontWeight: FontWeight.w500,
+            Text(
+              state.key,
+              style: TextStyle(
+                color: color ?? context.outline,
+                fontWeight: context.fw5,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }

@@ -4,9 +4,10 @@ import 'package:semesta/public/utils/type_def.dart';
 
 class DirectionController extends GetxController {
   final index = 0.obs;
+  final current = 0.obs;
   final visible = true.obs;
-  final Mapper<GlobalKey> _cache = {};
 
+  final Mapper<GlobalKey> _cache = {};
   GlobalKey<State<StatefulWidget>> stateFor(String key) {
     return _cache.putIfAbsent(key, () => GlobalKey());
   }

@@ -4,7 +4,7 @@ import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/widgets/main/action_button.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class ActionsBar extends StatelessWidget {
   final Color? color;
@@ -28,11 +28,11 @@ class ActionsBar extends StatelessWidget {
       final iLike = status.iLike;
       final iRepost = status.iRepost;
 
-      return DirectionX(
+      return DX(
         padding: EdgeInsetsDirectional.fromSTEB(start, top, end, bottom),
         children: [
           // --- Left group: engagement actions ---
-          DirectionX(
+          DX(
             spacing: 24,
             children: [
               // Comment
@@ -49,7 +49,7 @@ class ActionsBar extends StatelessWidget {
                 active: iRepost,
                 textColor: color,
                 icon: Icons.autorenew_rounded,
-                label: stats.repost + stats.quote,
+                label: stats.refeed,
                 iconColor: iRepost ? Colors.green : color,
                 onPressed: () => context.openRepost(feed, iRepost),
               ),
@@ -76,7 +76,7 @@ class ActionsBar extends StatelessWidget {
           const Spacer(),
 
           // --- Right group: secondary actions ---
-          DirectionX(
+          DX(
             spacing: 12,
             children: [
               ActionButton(

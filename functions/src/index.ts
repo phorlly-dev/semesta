@@ -1,4 +1,4 @@
-import Configure from "./services/firebase-service";
+import Configure from "./services/cloud-service";
 import WriterController from "./controllers/writer-controller";
 import FeedController from "./controllers/feed-controller";
 

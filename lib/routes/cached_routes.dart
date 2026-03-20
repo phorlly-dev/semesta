@@ -32,7 +32,6 @@ abstract mixin class ICachedRoutes {
     ValueChanged<GoRouterState>? initPage,
   }) => StatefulShellBranch(
     routes: [
-      ...?routes,
       route(
         provider,
         pageBuilder: (_, state) {
@@ -40,6 +39,7 @@ abstract mixin class ICachedRoutes {
           return NoTransitionPage(child: child);
         },
       ),
+      ...?routes,
     ],
   );
 
@@ -80,6 +80,7 @@ abstract mixin class IUserRoutes {
   RouteNode get favorite;
   RouteNode get edit;
   RouteNode get user;
+  RouteNode get suggest;
   RouteNode get friendship;
 }
 

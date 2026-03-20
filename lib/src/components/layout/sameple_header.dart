@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class SamepleHeader extends StatelessWidget {
   final Widget leading;
@@ -18,7 +18,7 @@ class SamepleHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) => DirectionX(
+  Widget build(BuildContext _) => DX(
     margin: margin,
     padding: padding ?? EdgeInsets.only(left: spacing, right: spacing * .5),
     children: [
@@ -26,10 +26,11 @@ class SamepleHeader extends StatelessWidget {
       SizedBox(width: spacing * .5),
 
       Expanded(
-        child: DirectionY(size: MainAxisSize.min, children: children),
+        child: DY(size: MainAxisSize.min, children: children),
       ),
 
-      DirectionX(crossAlignment: CrossAxisAlignment.center, children: actions),
+      if (actions.isNotEmpty)
+        DX(crossAlignment: CrossAxisAlignment.center, children: actions),
     ],
   );
 }

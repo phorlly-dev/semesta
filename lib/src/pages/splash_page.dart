@@ -6,7 +6,7 @@ import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/routes/router.dart';
 import 'package:semesta/src/components/layout/_page.dart';
 import 'package:semesta/src/widgets/main/custom_image.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:semesta/src/widgets/extra/animated_loader.dart';
 
 class SplashPage extends StatefulWidget {
@@ -35,7 +35,7 @@ class _SplashPageState extends State<SplashPage> {
     content: AnimatedOpacity(
       opacity: 1.0,
       duration: Duration(milliseconds: 600),
-      child: DirectionY(
+      child: DY(
         spacing: 16,
         alignment: Alignment.center,
         mainAlignment: MainAxisAlignment.center,

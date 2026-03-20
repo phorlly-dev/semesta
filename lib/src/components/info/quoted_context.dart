@@ -9,8 +9,8 @@ import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class QuotedContext extends StatelessWidget {
   final Feed _content;
@@ -28,7 +28,7 @@ class QuotedContext extends StatelessWidget {
   Widget build(BuildContext _) => WriterBuilder(
     _content,
     primary: false,
-    (context, stats, status) => DirectionY(
+    (context, _, stats, status) => DY(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey.shade300),
@@ -43,7 +43,7 @@ class QuotedContext extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6.0),
             ),
             children: [
-              DirectionX(
+              DX(
                 children: [
                   DisplayName(status.name),
                   const SizedBox(width: 4),

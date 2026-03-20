@@ -27,8 +27,8 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  int _idx = 0;
   String _uid = '';
+  Cacher<FeedView> _state(String key) => pctrl.statesFor(key);
 
   @override
   void initState() {
@@ -36,88 +36,81 @@ class _ProfilePageState extends State<ProfilePage> {
     _initUser();
   }
 
-  String get _kp => getKey(id: _uid, screen: Screen.post);
-  String get _kc => getKey(id: _uid, screen: Screen.comment);
-  String get _km => getKey(id: _uid, screen: Screen.media);
-  Cacher<FeedView> _state(String key) => pctrl.stateFor(key);
-
   Wait<Author?> _initUser() async {
     final uname = widget._uid.normalize();
     final user = await uctrl.loadUser(widget._uid, uname);
     if (user != null) {
       _uid = user.id;
-      uctrl.preloadFollow(_uid);
-      pctrl
-        ..combinePosts(_uid).then((value) => _state(_kp).set(value))
-        ..combineFeeds(_uid).then((value) => _state(_kc).set(value));
+      await pctrl.combineFeeds(_uid);
     }
 
     return user;
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final loading = pctrl.isLoading.value;
+  Widget build(BuildContext _) => Obx(() {
+    final loading = pctrl.isLoading.value;
+    final index = dctrl.current;
 
-      return Overlapping(
-        loading: loading,
-        message: 'Processing',
-        child: FutureBuilder(
-          future: _initUser(),
-          builder: (_, snapshot) {
-            if (!snapshot.hasData) {
-              return PageLayout(
-                header: TopBar(middle: Text("Not found for ${widget._uid}!")),
-                content: const AnimatedCard(),
-              );
-            }
-
-            final data = snapshot.data!;
-            final id = data.id;
-            final authed = pctrl.currentedUser(id);
-
+    return Overlapping(
+      loading: loading,
+      message: 'Processing',
+      child: FutureBuilder(
+        future: _initUser(),
+        builder: (_, snapshot) {
+          final wating = snapshot.connectionState == ConnectionState.waiting;
+          if (!snapshot.hasData) {
             return PageLayout(
-              content: UserProfile(
-                data,
-                initIndex: _idx,
-                authed: authed,
-                postCount: _state(_kc).length,
-                mediaCount: _state(_km).length,
-                children: [
-                  UserPostsTab(id),
-                  UserCommentsTab(id),
-                  UserMediaTab(id),
-                ],
-                onTap: (idx) {
-                  setState(() => _idx = idx);
-
-                  switch (idx) {
-                    case 1:
-                      final meta = pctrl.metaFor(_kc);
-                      if (meta.dirty) {
-                        pctrl.combineFeeds(id).then((value) {
-                          _state(_kc).set(value);
-                          meta.dirty = false;
-                        });
-                      }
-                      break;
-
-                    default:
-                      final meta = pctrl.metaFor(_kp);
-                      if (meta.dirty) {
-                        pctrl.combinePosts(id).then((value) {
-                          _state(_kp).set(value);
-                          meta.dirty = false;
-                        });
-                      }
-                  }
-                },
-              ),
+              header: !wating
+                  ? TopBar(middle: Text("Not found for ${widget._uid}!"))
+                  : null,
+              content: const AnimatedCard(),
             );
-          },
-        ),
-      );
-    });
-  }
+          }
+
+          final data = snapshot.data!;
+          final uid = data.id;
+          final authed = pctrl.currentedUser(uid);
+          final kp = getKey(id: _uid, screen: Screen.post);
+          final kc = getKey(id: _uid, screen: Screen.comment);
+
+          return PageLayout(
+            content: UserProfile(
+              data,
+              authed: authed,
+              children: [
+                UserPostsTab(uid),
+                UserCommentsTab(uid),
+                UserMediaTab(uid),
+              ],
+              onTap: (idx) {
+                index.value = idx;
+
+                switch (idx) {
+                  case 1:
+                    final meta = pctrl.metaFor(kc);
+                    if (meta.dirty) {
+                      pctrl.combineFeeds(uid).then((value) {
+                        _state(kc).set(value);
+                        meta.dirty = false;
+                      });
+                    }
+                    break;
+
+                  default:
+                    final meta = pctrl.metaFor(kp);
+                    if (meta.dirty) {
+                      pctrl.combinePosts(uid).then((value) {
+                        _state(kp).set(value);
+                        meta.dirty = false;
+                      });
+                    }
+                }
+              },
+            ),
+          );
+        },
+      ),
+    );
+  });
 }

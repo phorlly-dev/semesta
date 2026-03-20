@@ -8,7 +8,11 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
 
 extension IModelX on IModel? {
-  bool get nil => this == null;
+  bool get nil {
+    final m = this;
+    return m?.id.isEmpty ?? m == null;
+  }
+
   bool get notNil => !nil;
 }
 

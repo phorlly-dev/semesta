@@ -27,10 +27,7 @@ class FollowButton extends StatelessWidget {
         ),
         child: Text(
           follow.label,
-          style: TextStyle(
-            color: follow.foreground,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: follow.foreground, fontWeight: context.fw6),
         ),
       ),
     );

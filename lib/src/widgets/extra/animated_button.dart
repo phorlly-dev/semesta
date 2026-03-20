@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:semesta/public/extensions/context_extension.dart';
 
 class AnimatedButton extends StatelessWidget {
   final VoidCallback? onPressed, onLongPress;
@@ -20,30 +21,28 @@ class AnimatedButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeInOut,
-      child: FilledButton.tonal(
-        onPressed: onPressed,
-        onLongPress: onLongPress,
-        style: TextButton.styleFrom(
-          backgroundColor: bgColor,
-          foregroundColor: fgColor,
-          minimumSize: Size(46, 16),
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: px, vertical: py),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: border,
-          ),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+  Widget build(BuildContext ctx) => AnimatedContainer(
+    duration: const Duration(milliseconds: 260),
+    curve: Curves.easeInOut,
+    child: FilledButton.tonal(
+      onPressed: onPressed,
+      onLongPress: onLongPress,
+      style: TextButton.styleFrom(
+        backgroundColor: bgColor,
+        foregroundColor: fgColor,
+        minimumSize: Size(46, 16),
+        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(horizontal: px, vertical: py),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: border,
         ),
       ),
-    );
-  }
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontWeight: ctx.fw6, color: textColor),
+      ),
+    ),
+  );
 }

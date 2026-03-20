@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rxdart/streams.dart';
 import 'package:semesta/app/models/mention.dart';
 import 'package:semesta/app/models/status.dart';
+import 'package:semesta/app/repositories/search_repository.dart';
 import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/app/models/reaction.dart';
@@ -26,16 +27,31 @@ mixin UserMixin on IRepository<Author> {
 
   Waits<Mention> getMentions(
     String input,
-    AsList keys, {
+    AsList values, {
     int size = 10,
     String key = keyId,
   }) async {
-    final text = input.toLowerCase();
     Query<AsMap> res = collection(mentions).limit(size);
     res = input.isEmpty
-        ? res.orderBy(docId).where(key, whereIn: keys)
-        : res.orderBy(docId).startAt([text]).endAt(['$text\uf8ff']);
+        ? advancedState({key: values}, res, orderKey: docId)
+        : findBy(res, input);
 
     return getMore(await res.get(), Mention.fromState);
+  }
+
+  Waits<Mention> findUsers(String input, [int size = 10]) async {
+    if (input.isEmpty) return nilA<Mention>();
+
+    final res = collection(mentions).limit(size);
+    final [uname, name] = await waiting([
+      findBy(res, input).get(),
+      findBy(res, input, key: 'name').get(),
+    ]);
+
+    return getMerged2(uname, name, Mention.fromState);
+  }
+
+  SearchRepository<Author> search() {
+    return SearchRepository(searcher("make_friendship"), Author.fromState);
   }
 }

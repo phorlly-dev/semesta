@@ -4,7 +4,7 @@ import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/components/info/data_builder.dart';
 import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class ReferencedToPost extends StatelessWidget {
   final String _uid;
@@ -38,7 +38,7 @@ class DisplayParent extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => DirectionX(
+  Widget build(BuildContext context) => DX(
     spacing: 6,
     padding: const EdgeInsets.only(bottom: 4),
     children: [
@@ -58,8 +58,8 @@ class DisplayParent extends StatelessWidget {
             _data,
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: color ?? context.secondary,
+              fontWeight: context.fw5,
+              color: color ?? context.outline,
             ),
           ),
         ),

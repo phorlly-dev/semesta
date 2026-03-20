@@ -10,8 +10,8 @@ import 'package:semesta/src/components/info/data_helper.dart';
 import 'package:semesta/src/components/layout/sameple_header.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
 import 'package:semesta/src/widgets/extra/animated_count.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:semesta/src/widgets/main/animated.dart';
 import 'package:semesta/src/widgets/main/follow_button.dart';
 
@@ -25,7 +25,7 @@ class UserSuggestionTile extends StatelessWidget {
     final uid = user.id;
     final authed = pctrl.currentedUser(uid);
 
-    return DirectionY(
+    return DY(
       children: [
         Animated(
           child: SamepleHeader(
@@ -82,10 +82,7 @@ class UserSuggestionTile extends StatelessWidget {
           onTap: () => context.openProfile(uid, authed),
         ),
 
-        Padding(
-          padding: const EdgeInsets.only(left: 66, bottom: 6, top: 4),
-          child: const BreakSection(height: 2),
-        ),
+        const Line(padding: EdgeInsets.only(left: 66)),
       ],
     );
   }

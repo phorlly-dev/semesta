@@ -11,7 +11,7 @@ import 'package:semesta/public/functions/visible_option.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/public/utils/type_def.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:wechat_camera_picker/wechat_camera_picker.dart';
 
 enum MessageType { info, error, success }
@@ -129,6 +129,35 @@ extension BuildContextX on BuildContext {
   TextStyle? get lm => texts.labelMedium;
   TextStyle? get ll => texts.labelLarge;
 
+  /// Thin, the least thick.
+  FontWeight get fw => FontWeight.w100;
+
+  /// Extra-light.
+  FontWeight get fw2 => FontWeight.w200;
+
+  /// Light.
+  FontWeight get fw3 => FontWeight.w300;
+
+  /// The default font weight. [Normal] / regular / plain.
+  FontWeight get fw4 => FontWeight.w400;
+
+  /// Medium.
+  FontWeight get fw5 => FontWeight.w500;
+
+  /// Semi-bold.
+  FontWeight get fw6 => FontWeight.w600;
+
+  /// A commonly used font weight that is heavier than normal [Bold].
+  FontWeight get fw7 => FontWeight.w700;
+
+  /// Extra-bold.
+  FontWeight get fw8 => FontWeight.w800;
+
+  /// Black, the most thick.
+  FontWeight get fw9 => FontWeight.w900;
+
+  FocusScopeNode get scope => FocusScope.of(this);
+
   Color get hint => theme.hintColor;
   Color get card => theme.cardColor;
   Color get error => colors.error;
@@ -214,7 +243,7 @@ extension BuildContextX on BuildContext {
     ),
     builder: (_) => SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: DirectionY(
+      child: DY(
         size: size,
         children: [
           Center(
@@ -257,7 +286,7 @@ extension BuildContextX on BuildContext {
       icon: icon,
       title: title,
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      content: DirectionY(size: size, children: children),
+      content: DY(size: size, children: children),
       actions: hasAction
           ? [
               TextButton.icon(

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
-import 'package:semesta/public/functions/format_helper.dart';
-import 'package:semesta/src/widgets/main/animated.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/rolling_counter.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class ActionButton extends StatefulWidget {
   final dynamic icon;
   final dynamic label;
+  final bool detailed;
   final Color? iconColor, textColor;
   final double sizeIcon, textSize;
   final bool active; // 🔥 for liked/reposted/saved state
@@ -22,6 +22,7 @@ class ActionButton extends StatefulWidget {
     this.textSize = 16,
     this.iconColor,
     this.textColor,
+    this.detailed = false,
   });
 
   @override
@@ -76,14 +77,15 @@ class _ActionButtonState extends State<ActionButton>
             color: widget.iconColor ?? context.hint,
           );
 
-    return Animated(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: widget.onPressed != null
           ? () {
               _tapped = true;
               widget.onPressed!.call();
             }
           : null,
-      child: DirectionX(
+      child: DX(
         size: MainAxisSize.min,
         children: [
           AnimatedScale(
@@ -96,40 +98,35 @@ class _ActionButtonState extends State<ActionButton>
             ),
           ),
 
-          if (widget.label != null) ...[
-            const SizedBox(width: 6),
-            widget.active ? _label : _labelText,
-          ],
+          if (widget.label != null) ...[const SizedBox(width: 6), _labelText],
         ],
       ),
     );
   }
 
-  Widget get _label => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 250),
-    transitionBuilder: (child, animation) {
-      final offsetAnimation = Tween<Offset>(
-        begin: Offset(0, widget.active ? 1 : -1),
-        end: Offset.zero,
-      ).animate(animation);
+  Widget get _labelText {
+    final value = widget.label;
+    if (value is int) {
+      if (value > 0) {
+        return RollingCounter(
+          value,
+          detailed: widget.detailed,
+          color: widget.textColor,
+          size: widget.textSize,
+        );
+      }
 
-      return SlideTransition(
-        position: offsetAnimation,
-        child: FadeTransition(opacity: animation, child: child),
-      );
-    },
-    child: _labelText,
-  );
+      return Text('');
+    }
 
-  Widget get _labelText => Text(
-    widget.label is int
-        ? (widget.label > 0 ? toCount(widget.label ?? 0) : '')
-        : widget.label,
-    key: ValueKey(widget.label),
-    style: TextStyle(
-      color: widget.textColor ?? context.hint,
-      fontSize: widget.textSize,
-      fontWeight: FontWeight.w500,
-    ),
-  );
+    return Text(
+      '$value',
+      key: ValueKey(value),
+      style: TextStyle(
+        color: widget.textColor ?? context.hint,
+        fontSize: widget.textSize,
+        fontWeight: FontWeight.w500,
+      ),
+    );
+  }
 }

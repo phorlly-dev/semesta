@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class OccurredError extends StatelessWidget {
   final VoidCallback? onRetry;
@@ -7,20 +7,18 @@ class OccurredError extends StatelessWidget {
   const OccurredError({super.key, this.onRetry, this.message});
 
   @override
-  Widget build(BuildContext context) {
-    return DirectionY(
-      spacing: 12,
-      alignment: Alignment.center,
-      mainAlignment: MainAxisAlignment.center,
-      crossAlignment: CrossAxisAlignment.center,
-      padding: EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        Text(
-          message ?? 'Something when wrong!',
-          style: TextStyle(color: Colors.redAccent),
-        ),
-        TextButton.icon(onPressed: onRetry, label: Text('Retry')),
-      ],
-    );
-  }
+  Widget build(BuildContext _) => DY(
+    spacing: 12,
+    alignment: Alignment.center,
+    mainAlignment: MainAxisAlignment.center,
+    crossAlignment: CrossAxisAlignment.center,
+    padding: EdgeInsets.symmetric(horizontal: 16),
+    children: [
+      Text(
+        message ?? 'Something when wrong!',
+        style: TextStyle(color: Colors.redAccent),
+      ),
+      TextButton.icon(onPressed: onRetry, label: Text('Retry')),
+    ],
+  );
 }

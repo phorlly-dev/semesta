@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
 import 'package:semesta/public/functions/logger.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class CopyText extends StatelessWidget {
   final String _data;
@@ -10,29 +10,27 @@ class CopyText extends StatelessWidget {
   const CopyText(this._data, {super.key, this.message});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      child: DirectionX(
-        spacing: 8,
-        size: MainAxisSize.min,
-        crossAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(_data),
-          Icon(Icons.copy, size: 16, color: Colors.grey),
-        ],
-      ),
-      onTap: () async {
-        if (_data.isNotEmpty) {
-          await Clipboard.setData(ClipboardData(text: _data));
+  Widget build(BuildContext context) => GestureDetector(
+    child: DX(
+      spacing: 8,
+      size: MainAxisSize.min,
+      crossAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(_data),
+        Icon(Icons.copy, size: 16, color: Colors.grey),
+      ],
+    ),
+    onTap: () async {
+      if (_data.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: _data));
 
-          if (!context.mounted) return;
-          context.alert(
-            'Copied $message to clipboard',
-            type: MessageType.success,
-          );
-          HandleLogger.info('Copied $message to clipboard', error: _data);
-        }
-      },
-    );
-  }
+        if (!context.mounted) return;
+        context.alert(
+          'Copied $message to clipboard',
+          type: MessageType.success,
+        );
+        HandleLogger.info('Copied $message to clipboard', error: _data);
+      }
+    },
+  );
 }

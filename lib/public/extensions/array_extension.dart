@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:semesta/app/models/author.dart';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/app/models/media.dart';
 import 'package:semesta/app/models/reaction.dart';
+import 'package:semesta/app/models/stats.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
 import 'package:semesta/public/functions/func_helper.dart';
 import 'package:semesta/public/helpers/audit_view.dart';
@@ -114,21 +117,9 @@ extension FeedListX on List<Feed> {
   /// Create a list of [FeedView] by matching the feeds with their parent and actor information from the controllers.
   List<FeedView> fromFeeds([String? uid]) => map((post) {
     return switch (post.type) {
-      Create.quote => FeedView(
-        post,
-        kind: FeedKind.quote,
-        uid: uid ?? post.uid,
-        rid: post.toId(kind: FeedKind.quote),
-      ),
-
-      Create.reply => FeedView(
-        post,
-        kind: FeedKind.reply,
-        uid: uid ?? post.uid,
-        rid: post.toId(kind: FeedKind.reply),
-      ),
-
-      Create.post => FeedView(post, rid: post.toId(), uid: uid ?? post.uid),
+      Create.post => FeedView.fromState(post, uid: uid),
+      Create.quote => FeedView.fromState(post, kind: FeedKind.quote, uid: uid),
+      Create.reply => FeedView.fromState(post, kind: FeedKind.reply, uid: uid),
     };
   }).whereType<FeedView>().toList().sortOrder;
 }
@@ -156,6 +147,7 @@ extension ReactionListX on List<Reaction> {
 extension IterableX<T> on Iterable<T> {
   /// Convert an Iterable to a List with unique elements, preserving order.
   List<T> get toArray => toSet().toList();
+  List<T> nilA() => <T>[];
 }
 
 extension ArrayX<T> on List<T>? {
@@ -167,13 +159,29 @@ extension ArrayX<T> on List<T>? {
   bool get notNil => !nil;
 }
 
-extension MediaListX on List<Media>? {
+extension MediaListX on List<Media> {
   AsList changable([bool isUrl = true]) {
     final media = this;
     return media.notNil
-        ? media!.map((m) {
+        ? media.map((m) {
             return m.img ? (isUrl ? m.url : m.path) : m.others[isUrl ? 0 : 1];
           }).toList()
-        : const [];
+        : nilA<String>();
   }
+}
+
+extension FeedViewX on List<FeedView> {
+  StatsView stats([String uid = '']) {
+    final items = this;
+    final media = items.where((e) => e.feed.media.isNotEmpty);
+    return StatsView(id: uid, post: length, media: media.length);
+  }
+}
+
+extension PagingStateX<K, T> on PagingState<K, T> {
+  List<T> get flatItems => pages?.expand((page) => page).toList() ?? [];
+}
+
+extension ValueNotifierX<T> on ValueNotifier<List<T>> {
+  List<T> nil() => value = <T>[];
 }

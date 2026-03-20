@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:semesta/app/models/feed.dart';
 import 'package:semesta/public/extensions/model_extension.dart';
-import 'package:semesta/public/helpers/audit_view.dart';
 import 'package:semesta/public/helpers/feed_view.dart';
 import 'package:semesta/src/components/global/card_skeleton.dart';
 import 'package:semesta/src/components/info/commented_context.dart';
@@ -25,10 +24,9 @@ class FeedThreaded extends StatelessWidget {
   Widget build(BuildContext _) => WriterBuilder(
     _view.feed,
     loadingState: const CardSkeleton(),
-    (_, stats, status) {
+    (_, state, _, _) {
       final uid = _view.uid;
       final model = _view.feed;
-      final state = WriterView(feed: stats, author: status);
 
       final banner = RepostedBanner(model.toTarget, uid: uid);
       return switch (model.type) {

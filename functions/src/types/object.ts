@@ -79,4 +79,12 @@ interface IFeed extends IBase {
     mentions: string[];
 }
 
-export { IHashtag, ICount, IReaction, IMedia, IStats, IMention, IFollow, IUser, IFeed };
+interface IQUser {
+    uid: string;
+    username: string;
+    name: string;
+    verified: boolean;
+    avatar: string;
+}
+
+export { IHashtag, ICount, IReaction, IMedia, IStats, IMention, IFollow, IUser, IFeed, IQUser };

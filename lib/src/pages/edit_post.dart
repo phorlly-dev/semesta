@@ -14,10 +14,10 @@ import 'package:semesta/src/components/layout/top_bar.dart';
 import 'package:semesta/src/components/layout/overlapping.dart';
 import 'package:semesta/src/widgets/main/option_button.dart';
 import 'package:semesta/src/widgets/extra/animated_avatar.dart';
-import 'package:semesta/src/widgets/extra/break_section.dart';
+import 'package:semesta/src/widgets/extra/line.dart';
 import 'package:semesta/src/widgets/extra/animated_button.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 
 class EditPostPage extends StatefulWidget {
   final String _pid;
@@ -62,7 +62,7 @@ class _EditPostPageState extends State<EditPostPage> {
 
     return WriterBuilder(
       _content,
-      (context, post, user) => Overlapping(
+      (context, _, post, user) => Overlapping(
         loading: loading,
         child: PageLayout(
           header: TopBar(
@@ -90,7 +90,7 @@ class _EditPostPageState extends State<EditPostPage> {
             ),
           ),
 
-          content: DirectionX(
+          content: DX(
             padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
             children: [
               AnimatedAvatar(MediaSource.network(user.media.url)),
@@ -113,10 +113,10 @@ class _EditPostPageState extends State<EditPostPage> {
             ],
           ),
 
-          footer: DirectionY(
+          footer: DY(
             size: MainAxisSize.min,
             children: [
-              const BreakSection(),
+              const Line(),
 
               OptionButton(
                 '${_visible.label} can reply',

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
-import 'package:semesta/src/widgets/extra/direction_x.dart';
+import 'package:semesta/src/widgets/extra/d_x.dart';
 
 class GroupedActions extends StatelessWidget {
   final VoidCallback? onCamera, onMedia, onGif, onLocation, onAdded;
@@ -16,7 +16,7 @@ class GroupedActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Colors.blueAccent;
-    return DirectionX(
+    return DX(
       mainAlignment: MainAxisAlignment.center,
       children: [
         IconButton(

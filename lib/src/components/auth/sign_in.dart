@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:semesta/public/extensions/context_extension.dart';
-import 'package:semesta/public/helpers/generic_helper.dart';
 import 'package:semesta/src/widgets/main/custom_button.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:semesta/src/widgets/extra/inputable.dart';
 
 class SignIn extends StatefulWidget {
   final bool loading;
-  final GlobalKey<FormBuilderState> _key;
-  const SignIn(this._key, {super.key, this.loading = false});
+  final VoidCallback? onInvoke;
+  const SignIn({super.key, this.loading = false, this.onInvoke});
 
   @override
   State<SignIn> createState() => _SignInState();
@@ -18,18 +16,19 @@ class SignIn extends StatefulWidget {
 
 class _SignInState extends State<SignIn> {
   var _visible = false;
-  final _input = TextEditingController();
 
   @override
-  Widget build(BuildContext context) => DirectionY(
+  Widget build(BuildContext context) => DY(
     spacing: 8,
     crossAlignment: CrossAxisAlignment.center,
     children: [
       Inputable(
         'email',
-        hint: 'Email cannot be blank',
-        keyboardType: TextInputType.emailAddress,
         icon: Icons.email_outlined,
+        hint: 'Email cannot be blank',
+        inputAction: TextInputAction.next,
+        keyboardType: TextInputType.emailAddress,
+        onSubmitted: (_) => context.scope.nextFocus(),
         validator: FormBuilderValidators.compose([
           FormBuilderValidators.required(errorText: 'Email is required'),
           FormBuilderValidators.email(errorText: 'Enter a valid email'),
@@ -38,11 +37,12 @@ class _SignInState extends State<SignIn> {
 
       Inputable(
         'password',
-        controller: _input,
-        hint: 'Password cannot be blank',
-        keyboardType: TextInputType.visiblePassword,
-        icon: Icons.lock_outline_rounded,
         obscureText: !_visible,
+        hint: 'Password cannot be blank',
+        icon: Icons.lock_outline_rounded,
+        inputAction: TextInputAction.done,
+        keyboardType: TextInputType.visiblePassword,
+        onSubmitted: (_) => widget.onInvoke?.call(),
         suffix: IconButton(
           icon: Icon(
             _visible
@@ -64,16 +64,10 @@ class _SignInState extends State<SignIn> {
       // Sign In Button
       CustomButton(
         enableShadow: true,
+        color: context.primary,
         icon: Icons.login_rounded,
         label: widget.loading ? 'Signing In...' : 'Sign In',
-        color: context.primary,
-        onPressed: () async {
-          final state = widget._key.currentState;
-          if (state == null || !state.saveAndValidate()) return;
-
-          final data = state.value;
-          await octrl.login(data['email'], data['password']);
-        },
+        onPressed: widget.onInvoke,
       ),
 
       const SizedBox(height: 24),
@@ -83,7 +77,6 @@ class _SignInState extends State<SignIn> {
   @override
   void dispose() {
     _visible = false;
-    _input.clear();
     super.dispose();
   }
 }

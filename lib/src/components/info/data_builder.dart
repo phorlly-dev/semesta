@@ -12,6 +12,13 @@ import 'package:semesta/src/widgets/extra/animated_loader.dart';
 typedef StateBuilder<Stats, Status> =
     Widget Function(BuildContext context, Stats stats, Status status);
 typedef ItemBuilder<T> = Widget Function(BuildContext context, T item);
+typedef AssistBuilder<State, Stats, Status> =
+    Widget Function(
+      BuildContext context,
+      State state,
+      Stats stats,
+      Status status,
+    );
 
 class FollowBuilder extends StatelessWidget {
   final String _uid;
@@ -37,7 +44,7 @@ class FollowBuilder extends StatelessWidget {
     }
 
     return Obx(() {
-      final data = uctrl.followed(_uid).value;
+      final data = uctrl.followsFor(_uid).value ?? const FollowYou();
       return _builder(context, data.stats, data.status);
     });
   }
@@ -67,7 +74,7 @@ class ReactionBuilder extends StatelessWidget {
     }
 
     return Obx(() {
-      final data = actrl.reacted(_post).value;
+      final data = actrl.reactsFor(_post).value ?? const FeedStats();
       return _builder(context, data.stats, data.status);
     });
   }
@@ -77,7 +84,7 @@ class WriterBuilder extends StatelessWidget {
   final Feed _post;
   final bool primary;
   final Widget? loadingState;
-  final StateBuilder<Feed, Author> _builder;
+  final AssistBuilder<WriterView, Feed, Author> _builder;
   const WriterBuilder(
     this._post,
     this._builder, {
@@ -93,9 +100,7 @@ class WriterBuilder extends StatelessWidget {
       if (!snapshot.hasData) return _LoadingState(loadingState);
 
       final state = snapshot.data!;
-      final actor = state.author;
-      final parent = state.feed;
-      return _builder(context, parent, actor);
+      return _builder(context, state, state.feed, state.author);
     },
   );
 }

@@ -21,7 +21,7 @@ class _AnimatedState extends State<Animated> {
 
   void _animateTap() async {
     setState(() {
-      _opacity = .6;
+      _opacity = .8;
       _scale = .96;
     });
 

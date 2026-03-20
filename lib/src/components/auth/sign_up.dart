@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
@@ -9,17 +8,17 @@ import 'package:semesta/public/extensions/date_time_extension.dart';
 import 'package:semesta/public/extensions/string_extension.dart';
 import 'package:semesta/public/functions/custom_toast.dart';
 import 'package:semesta/public/helpers/generic_helper.dart';
-import 'package:semesta/app/models/author.dart';
 import 'package:semesta/public/helpers/params_helper.dart';
 import 'package:semesta/src/widgets/main/custom_button.dart';
 import 'package:semesta/src/widgets/extra/dated_picker.dart';
-import 'package:semesta/src/widgets/extra/direction_y.dart';
+import 'package:semesta/src/widgets/extra/d_y.dart';
 import 'package:semesta/src/widgets/extra/avatar_editable.dart';
 import 'package:semesta/src/widgets/extra/inputable.dart';
 
 class SignUp extends StatefulWidget {
+  final ValueChanged<File?>? onInvoke;
   final GlobalKey<FormBuilderState> _key;
-  const SignUp(this._key, {super.key});
+  const SignUp(this._key, {super.key, this.onInvoke});
 
   @override
   State<SignUp> createState() => _SignUpState();
@@ -27,16 +26,16 @@ class SignUp extends StatefulWidget {
 
 class _SignUpState extends State<SignUp> {
   var _ckpassword = '';
+  final _key = 'avatar';
   var _visible = false;
   var _confirm = false;
-  final _uinput = TextEditingController();
   final _focus = FocusNode();
-  final _key = 'avatar';
+  final _uinput = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     final form = widget._key;
-    return DirectionY(
+    return DY(
       spacing: 8,
       crossAlignment: CrossAxisAlignment.center,
       children: [
@@ -49,10 +48,12 @@ class _SignUpState extends State<SignUp> {
 
         Inputable(
           'name',
-          focusNode: _focus,
-          hint: 'Name cannot be blank',
-          icon: Icons.person,
           maxLength: 50,
+          focusNode: _focus,
+          icon: Icons.person,
+          hint: 'Name cannot be blank',
+          inputAction: TextInputAction.next,
+          onSubmitted: (_) => context.scope.nextFocus(),
           validator: FormBuilderValidators.compose([
             FormBuilderValidators.required(errorText: 'Name is required'),
             FormBuilderValidators.minLength(
@@ -79,11 +80,13 @@ class _SignUpState extends State<SignUp> {
 
         Inputable(
           'uname',
+          maxLength: 56,
           label: 'Username',
-          hint: 'Username cannot be blank',
           controller: _uinput,
           icon: Icons.person_outline,
-          maxLength: 56,
+          hint: 'Username cannot be blank',
+          inputAction: TextInputAction.next,
+          onSubmitted: (_) => context.scope.nextFocus(),
           validator: FormBuilderValidators.compose([
             FormBuilderValidators.required(errorText: 'Username is required'),
             FormBuilderValidators.minLength(
@@ -110,6 +113,8 @@ class _SignUpState extends State<SignUp> {
           'birthdate',
           lable: 'Birthdate',
           icon: Icons.date_range,
+          inputAction: TextInputAction.next,
+          onSubmitted: (_) => context.scope.nextFocus(),
           validator: FormBuilderValidators.compose([
             FormBuilderValidators.required(errorText: 'Birthdate is required'),
             (value) {
@@ -125,10 +130,12 @@ class _SignUpState extends State<SignUp> {
         ),
         Inputable(
           'email',
-          hint: 'Email cannot be blank',
           maxLength: 50,
-          keyboardType: TextInputType.emailAddress,
           icon: Icons.email_outlined,
+          hint: 'Email cannot be blank',
+          inputAction: TextInputAction.next,
+          keyboardType: TextInputType.emailAddress,
+          onSubmitted: (_) => context.scope.nextFocus(),
           validator: FormBuilderValidators.compose([
             FormBuilderValidators.required(errorText: 'Email is required'),
             FormBuilderValidators.email(errorText: 'Enter a valid email'),
@@ -138,10 +145,12 @@ class _SignUpState extends State<SignUp> {
         Inputable(
           'password',
           maxLength: 32,
-          hint: 'Password cannot be blank',
-          keyboardType: TextInputType.visiblePassword,
-          icon: Icons.lock_outline_rounded,
           obscureText: !_visible,
+          icon: Icons.lock_outline_rounded,
+          hint: 'Password cannot be blank',
+          inputAction: TextInputAction.next,
+          onSubmitted: (_) => context.scope.nextFocus(),
+          keyboardType: TextInputType.visiblePassword,
           onChanged: (value) {
             setState(() => _ckpassword = value ?? '');
 
@@ -165,32 +174,37 @@ class _SignUpState extends State<SignUp> {
           ]),
         ),
 
-        Inputable(
-          'confirm',
-          maxLength: 32,
-          hint: 'Confirm must be match password',
-          keyboardType: TextInputType.visiblePassword,
-          icon: Icons.lock_outline_rounded,
-          obscureText: !_confirm,
-          suffix: IconButton(
-            icon: Icon(
-              _confirm
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-              color: context.hint,
+        _withAction(
+          (file, _) => Inputable(
+            'confirm',
+            maxLength: 32,
+            icon: Icons.lock_outline_rounded,
+            inputAction: TextInputAction.done,
+            hint: 'Confirm must be match password',
+            onSubmitted: (_) => widget.onInvoke?.call(file),
+            keyboardType: TextInputType.visiblePassword,
+            obscureText: !_confirm,
+            suffix: IconButton(
+              icon: Icon(
+                _confirm
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: context.hint,
+              ),
+              onPressed: () => setState(() => _confirm = !_confirm),
             ),
-            onPressed: () => setState(() => _confirm = !_confirm),
+            validator: (val) {
+              if (val == null || val.isEmpty) {
+                return 'Please confirm your password';
+              }
+
+              if (val != _ckpassword) return 'Passwords do not match';
+
+              return null;
+            },
           ),
-          validator: (val) {
-            if (val == null || val.isEmpty) {
-              return 'Please confirm your password';
-            }
-
-            if (val != _ckpassword) return 'Passwords do not match';
-
-            return null;
-          },
         ),
+
         const SizedBox(height: 12),
 
         // Sign Up Button
@@ -200,23 +214,7 @@ class _SignUpState extends State<SignUp> {
             icon: Icons.create_new_folder,
             label: loading ? 'Signing Up...' : 'Sign Up',
             color: context.secondary,
-            onPressed: loading
-                ? null
-                : () async {
-                    final state = form.currentState;
-                    if (state == null || !state.saveAndValidate()) return;
-
-                    final map = state.value;
-                    final uname = await grepo.uniqueName(map['uname']);
-                    final model = Author(
-                      uname: uname,
-                      name: map['name'],
-                      email: map['email'],
-                      birthdate: map['birthdate'],
-                    );
-
-                    await octrl.register(model, map['password'], file);
-                  },
+            onPressed: loading ? null : () => widget.onInvoke?.call(file),
           ),
         ),
       ],
